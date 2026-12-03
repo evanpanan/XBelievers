@@ -1,0 +1,59 @@
+name: Import official public films
+on:
+  push:
+    branches: [import-official-films-v1]
+    paths:
+      - scripts/films/**
+      - .github/workflows/import-official-films.yml
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: official-film-import
+  cancel-in-progress: false
+env:
+  GH_TOKEN: ${{ github.token }}
+jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: scripts/films
+          persist-credentials: false
+      - run: python3 scripts/films/import_media.py prepare
+  import:
+    needs: prepare
+    runs-on: ubuntu-latest
+    timeout-minutes: 110
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix:
+        shard: [0, 1, 2, 3]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: scripts/films
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install media tools
+        run: |
+          if ! command -v ffmpeg >/dev/null; then
+            sudo apt-get update -qq
+            sudo apt-get install -y -qq ffmpeg
+          fi
+          python -m pip install --quiet 'gdown==5.2.0'
+      - run: python scripts/films/import_media.py batch "${{ matrix.shard }}"
+  manifest:
+    needs: [prepare, import]
+    if: ${{ !cancelled() && needs.prepare.result == 'success' }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: scripts/films
+          persist-credentials: false
+      - run: python3 scripts/films/import_media.py assemble
