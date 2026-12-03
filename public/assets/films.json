@@ -180,7 +180,8 @@
     "mimeType": "video/mp4",
     "driveId": "1y_AJ6wDTec_hOc5AtGNt4zWvWmdaj_Dj",
     "title": "สะพาน: 100 เท่าถัดไป",
-    "edition": "th"
+    "edition": "th",
+    "streamManifest": "/assets/bridge-th-4k/index.m3u8"
   },
   "vi:GzZhzXNXDUU": {
     "src": "https://github.com/evanpanan/XBelievers/releases/download/xmax-official-media-2026-12-v1/vi-GzZhzXNXDUU.mp4",

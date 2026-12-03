@@ -207,7 +207,9 @@ let viewerPlayback;
 
 function createFilmPlayback(media, notice, source, showQuality) {
   let hls;
-  let activeSource = source;
+  let activeSource = source.streamManifest && !window.XB_OFFLINE
+    ? {manifest:source.streamManifest, alternate:source}
+    : source;
   let quality = source.quality;
   let started = false;
   let failed = false;
