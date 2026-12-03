@@ -1,13 +1,93 @@
 {
   "functions": {
-    "api/monitor/*.mjs": { "maxDuration": 30 }
+    "api/monitor/*.mjs": {
+      "maxDuration": 30
+    },
+    "api/index.py": {
+      "excludeFiles": "public/**"
+    }
   },
   "rewrites": [
-    { "source": "/monitor", "destination": "/monitor/index.html" },
-    { "source": "/monitor/", "destination": "/monitor/index.html" },
-    { "source": "/api/monitor/(.*)", "destination": "/api/monitor/$1" },
-    { "source": "/api/musk_news_rss", "destination": "/api/musk_news_rss" },
-    { "source": "/api/(.*)", "destination": "/api/index" },
-    { "source": "/(.*)", "destination": "/api/index" }
+    {
+      "source": "/intel",
+      "destination": "/intel/index.html"
+    },
+    {
+      "source": "/intel/",
+      "destination": "/intel/index.html"
+    },
+    {
+      "source": "/monitor",
+      "destination": "/monitor/index.html"
+    },
+    {
+      "source": "/monitor/",
+      "destination": "/monitor/index.html"
+    },
+    {
+      "source": "/api/monitor/(.*)",
+      "destination": "/api/monitor/$1"
+    },
+    {
+      "source": "/api/musk_news_rss",
+      "destination": "/api/musk_news_rss"
+    },
+    {
+      "source": "/api/(.*)",
+      "destination": "/api/index"
+    },
+    {
+      "source": "/favicon.png",
+      "destination": "/assets/xbelievers-logo.png"
+    }
+  ],
+  "outputDirectory": "public",
+  "redirects": [
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "query",
+          "key": "ticker"
+        }
+      ],
+      "destination": "/intel/",
+      "permanent": false
+    },
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "query",
+          "key": "api"
+        }
+      ],
+      "destination": "/intel/",
+      "permanent": false
+    },
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "query",
+          "key": "lang",
+          "value": "en|zh"
+        }
+      ],
+      "destination": "/intel/",
+      "permanent": false
+    },
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "query",
+          "key": "v",
+          "value": "20260605b"
+        }
+      ],
+      "destination": "/intel/",
+      "permanent": false
+    }
   ]
 }

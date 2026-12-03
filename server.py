@@ -6531,54 +6531,39 @@ def llm_config():
         return jsonify({"success": True})
 
 
+PUBLIC_DIR = os.path.join(BASE_DIR, 'public')
+
+
 @app.route('/', methods=['GET'])
-def index():
-    from flask import send_from_directory, make_response, Response as FlaskResponse, redirect
-    base_dir = os.path.dirname(os.path.abspath(__file__))
-    html_path = os.path.join(base_dir, 'index.html')
-    if os.path.exists(html_path):
-        ua = (request.headers.get('User-Agent') or '').lower()
-        is_meta_crawler = ('whatsapp' in ua) or ('facebookexternalhit' in ua) or ('facebot' in ua)
-        has_query = bool(request.query_string)
-        if is_meta_crawler and (request.path == '/' or request.path == '') and not has_query:
-            return redirect('/?v=20260605b', code=302)
-        try:
-            with open(html_path, 'r', encoding='utf-8') as f:
-                html = f.read()
-            proto = (request.headers.get('x-forwarded-proto') or request.headers.get('X-Forwarded-Proto') or 'https').split(',')[0].strip() or 'https'
-            host = (request.headers.get('host') or request.headers.get('Host') or request.host or '').split(',')[0].strip()
-            if host:
-                path = request.full_path or '/'
-                if path.endswith('?'):
-                    path = path[:-1]
-                public_url = f"{proto}://{host}{path}"
-                if (request.path == '/' or request.path == '') and not has_query:
-                    public_url = f"{proto}://{host}/?v=20260605b"
-                html = re.sub(r'(<meta\s+property="og:url"\s+content=")[^"]*(".*?>)', r'\1' + public_url + r'\2', html, flags=re.IGNORECASE)
-            resp = make_response(FlaskResponse(html, mimetype='text/html; charset=utf-8'))
-        except Exception:
-            resp = make_response(send_from_directory(base_dir, 'index.html'))
-        resp.headers['Cache-Control'] = 'no-cache, no-store, must-revalidate'
-        resp.headers['Pragma'] = 'no-cache'
-        resp.headers['Expires'] = '0'
-        # 强制不返回 ETag，防止浏览器用缓存
-        resp.headers.pop('ETag', None)
-        resp.headers.pop('Last-Modified', None)
-        return resp
-    return jsonify({'status': 'running'})
-
-
 @app.route('/index.html', methods=['GET'])
-def index_html():
-    return index()
+def index():
+    from flask import redirect, send_from_directory
+    if (request.path == '/' and
+            ('ticker' in request.args or 'api' in request.args
+             or request.args.get('lang') in ('en', 'zh')
+             or request.args.get('v') == '20260605b')):
+        return redirect('/intel/?' + request.query_string.decode('latin-1'), code=302)
+    return send_from_directory(PUBLIC_DIR, 'index.html')
+
+
+@app.route('/intel/', strict_slashes=False)
+def intelligence_center():
+    from flask import send_from_directory
+    return send_from_directory(PUBLIC_DIR, 'intel/index.html')
+
+
+@app.route('/monitor/', strict_slashes=False)
+def market_monitor():
+    from flask import send_from_directory
+    return send_from_directory(PUBLIC_DIR, 'monitor/index.html')
 
 
 @app.route('/<path:path>', methods=['GET'])
-def spa_fallback(path):
-    from flask import abort
-    if str(path).startswith('api/'):
+def public_asset(path):
+    from flask import abort, send_from_directory
+    if path.startswith('api/'):
         abort(404)
-    return index()
+    return send_from_directory(PUBLIC_DIR, path)
 
 
 # ============================================================
