@@ -2,19 +2,20 @@ body.cmd-is-open { overflow:hidden }
 #command-panel { --cmd-accent:#d6ff58; box-sizing:border-box; width:min(670px,calc(100vw - 36px)); max-width:none; max-height:min(76dvh,680px); padding:0; margin:min(12dvh,100px) auto auto; overflow:hidden; border:1px solid #51554b; border-radius:19px; color:#f2f4ec; background:#151715; box-shadow:0 30px 100px #000b; text-align:left; color-scheme:dark }
 #command-panel::backdrop { background:rgb(2 4 3 / 76%); backdrop-filter:blur(7px) }
 #command-panel[open] { animation:cmd-appear .17s ease-out }
-.cmd-shell { display:flex; flex-direction:column; max-height:inherit }
+.cmd-shell { display:flex; flex-direction:column; min-height:0 }
+.cmd-search, .cmd-filters, .cmd-status, .cmd-footer { flex:none }
 .cmd-search { display:flex; align-items:center; gap:13px; padding:23px 22px 17px }
 .cmd-glass { color:var(--cmd-accent); display:inline-flex; flex-shrink:0 }
 #command-query { min-width:0; flex:1; padding:0; border:0; outline:0; border-radius:0; background:transparent; color:#f5f7ee; font:inherit; font-size:clamp(17px,2.8vw,22px); letter-spacing:-.035em; box-shadow:none; caret-color:var(--cmd-accent) }
 #command-query::placeholder { color:#969c91 }
 .cmd-dismiss { display:grid; place-items:center; width:31px; height:31px; flex:none; padding:0; border:1px solid #434840; border-radius:7px; background:transparent; color:#bac0b5; cursor:pointer }
 .cmd-dismiss:hover,.cmd-dismiss:focus-visible { color:var(--cmd-accent); border-color:var(--cmd-accent) }
-.cmd-filters { display:flex; gap:6px; overflow-x:auto; padding:0 21px 17px; border-bottom:1px solid #343932; scrollbar-width:thin }
-.cmd-filters button { flex:none; padding:5px 13px; border-radius:999px; border:1px solid #3c4239; background:transparent; color:#c2c7bb; font:inherit; font-size:12px; font-weight:600; cursor:pointer }
+.cmd-filters { display:flex; align-items:center; gap:6px; overflow-x:auto; padding:0 21px 17px; border-bottom:1px solid #343932; scrollbar-width:thin }
+.cmd-filters button { flex:none; display:inline-flex; align-items:center; justify-content:center; white-space:nowrap; padding:5px 13px; border-radius:999px; border:1px solid #3c4239; background:transparent; color:#c2c7bb; font:inherit; font-size:12px; line-height:1.5; font-weight:600; cursor:pointer }
 .cmd-filters button[aria-pressed="true"] { background:var(--cmd-accent); color:#1b2112; border-color:var(--cmd-accent) }
 .cmd-filters button:focus-visible { outline:2px solid var(--cmd-accent); outline-offset:1px }
 .cmd-status { padding:14px 23px 8px; color:#aab2a2; font-size:11px; letter-spacing:.035em }
-.cmd-list { flex:1 1 auto; min-height:22px; overflow-y:auto; overscroll-behavior:contain; padding:0 8px 9px; scrollbar-width:thin; scrollbar-color:#50564b transparent }
+.cmd-list { flex:1 1 auto; min-height:0; overflow-y:auto; overscroll-behavior:contain; padding:0 8px 9px; scrollbar-width:thin; scrollbar-color:#50564b transparent }
 .cmd-row { position:relative; display:flex; flex-direction:row; align-items:center; gap:12px; min-height:55px; margin:1px 0; padding:8px 12px; box-sizing:border-box; border-radius:9px; color:inherit; background:transparent; text-decoration:none; cursor:pointer }
 .cmd-row[aria-selected="true"] { background:#2b3027 }
 .cmd-row[aria-selected="true"] .cmd-type,.cmd-row[aria-selected="true"] .cmd-action { color:var(--cmd-accent) }
