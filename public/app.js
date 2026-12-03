@@ -3,6 +3,39 @@ const {items} = window.XMAX_CATALOG;
 const {lang, languages} = window.XB_I18N;
 const tr = window.uiText;
 const siteFile = path => (window.XB_OFFLINE ? "" : "/") + path;
+const bridgeFallback = siteFile("assets/the-bridge-zh.mp4");
+const chineseBridge = {
+  quality:"4K", manifest:siteFile("assets/bridge-4k/index.m3u8"), duration:328.84,
+  src:window.XB_OFFLINE?.film, fallback:window.XB_OFFLINE ? "" : bridgeFallback
+};
+const bridgeIds = {
+  zh:"G0Cxq0X5mvE", en:"G0Cxq0X5mvE", ko:"R0yallf_jrk", es:"Q8DBtSvLKxA", ar:"c4X8fsAEBM4",
+  vi:"X5ThxHo5Lk0", ja:"GO1pZx-MV_8", th:"enVBlmJdsLU", he:"C7lkT42mLbg"
+};
+function youtubeId(item) {
+  const url = new URL(item.source,location.href);
+  return url.searchParams.get("v") || url.pathname.split("/").filter(Boolean).at(-1);
+}
+function highestSource(item) {
+  if (item?.category !== "video") return null;
+  if (item.englishPlaybackKey) {
+    const english = window.XB_FILMS?.[item.englishPlaybackKey];
+    return english ? {...english,fallbackLocale:"en"} : null;
+  }
+  const source = window.XB_FILMS?.[lang+":"+youtubeId(item)];
+  if (lang === "zh" && item.nativeVideo === bridgeFallback) {
+    if (window.XB_OFFLINE?.film || !source?.src) return chineseBridge;
+    return {...source, alternate:chineseBridge, fallback:bridgeFallback};
+  }
+  return source || (item.nativeVideo ? {src:item.nativeVideo,quality:item.quality || item.format} : null);
+}
+function editionLabel(source) {
+  return source?.fallbackLocale === "en" ? tr("englishEdition") : "";
+}
+function filmDetails(item) {
+  const source = highestSource(item);
+  return [source?.quality,editionLabel(source) || (item.englishPlaybackKey ? tr("englishEdition") : "")].filter(Boolean).join(" · ");
+}
 const originalLink = document.querySelector("#original-notion");
 if (originalLink && window.XMAX_CATALOG.sourceUrl) originalLink.href = window.XMAX_CATALOG.sourceUrl;
 const sourceUpdated = document.querySelector("#source-updated");
@@ -80,7 +113,7 @@ function featureCard(item, title, meta) {
   const cover = item.thumb
     ? '<img loading="lazy" decoding="async" src="'+escape(item.thumb)+'" alt="">'
     : '<span class="feature-fallback" aria-hidden="true">'+svg(info.icon,36)+'</span>';
-  return '<button type="button" class="feature-card"'+previewAttr(item)+'><span class="cover">'+cover+'<span class="cover-tag">'+svg(info.icon,14)+info.name+'</span>'+(item.category==="video"?'<span class="play-symbol">'+svg("play",19)+'</span>':'')+'</span><span class="feature-info"><small>'+escape(meta)+'</small><span class="card-title" dir="auto">'+escape(title || item.title)+'</span></span></button>';
+  return '<button type="button" class="feature-card"'+previewAttr(item)+'><span class="cover">'+cover+'<span class="cover-tag">'+svg(info.icon,14)+info.name+'</span>'+(item.category==="video"?'<span class="play-symbol">'+svg("play",19)+'</span>':'')+'</span><span class="feature-info"><small>'+escape([meta,filmDetails(item)].filter(Boolean).join(' · '))+'</small><span class="card-title" dir="auto">'+escape(title || item.title)+'</span></span></button>';
 }
 const docs = ofType("document");
 const films = ofType("video");
@@ -122,12 +155,20 @@ function renderFilters() {
   groupSelect.innerHTML='<option value="">'+tr('allGroups')+'</option>'+groups.map(s=>'<option value="'+escape(s)+'">'+escape(s)+'</option>').join("");
   groupSelect.value=state.group;
 }
-const downloadLabel = item => item.nativeVideo?tr("download540"):item.category==="video"?tr("driveOriginal"):item.category==="poster"?tr("downloadImage"):tr("downloadFile");
 function downloadAnchor(item, compact=false) {
-  if(!item.download)return "";
-  const remote=/^https?:/.test(item.download);
-  const attr=remote?ext:' download="'+escape(item.fileName||item.title)+'"';
-  return '<a class="'+(compact?"mini-action":"button primary")+'" href="'+escape(item.download)+'"'+attr+' aria-label="'+escape(downloadLabel(item)+"，"+item.title)+'" title="'+downloadLabel(item)+'">'+svg("download",16)+(compact?"":escape(downloadLabel(item)))+'</a>';
+  const source = highestSource(item);
+  const href = source?.src || item.download;
+  if (!href) return "";
+  const remote = /^https?:/.test(href);
+  const openLocal = window.XB_OFFLINE && !remote;
+  let label;
+  if (source?.src) label = [tr("downloadFile"),source.quality,editionLabel(source)].filter(Boolean).join(" · ");
+  else if (openLocal) label = window.XB_OFFLINE.openLocal;
+  else if (item.nativeVideo) label = tr("download540");
+  else if (item.category === "video") label = [tr("driveOriginal"),filmDetails(item)].filter(Boolean).join(" · ");
+  else label = tr(item.category === "poster" ? "downloadImage" : "downloadFile");
+  const attr = remote || openLocal ? ext : ' download="'+escape(item.fileName||item.title)+'"';
+  return '<a class="'+(compact?"mini-action":"button primary")+'" href="'+escape(href)+'"'+attr+' aria-label="'+escape(label+" · "+item.title)+'" title="'+escape(label)+'">'+svg("download",16)+(compact?"":escape(label))+'</a>';
 }
 function renderRow(item) {
   const info=categoryInfo[item.category], article=item.category==="article";
@@ -135,16 +176,16 @@ function renderRow(item) {
   const tag=article?"a":"button";
   const titleLink='<'+tag+attrs+' class="row-title" dir="auto">'+escape(item.title)+'</'+tag+'>';
   const action='<'+tag+attrs+' class="mini-action" aria-label="'+(article?tr("openArticle"):tr("preview"))+'，'+escape(item.title)+'">'+svg(article?"external":"view",15)+'<span class="open-label">'+(article?tr("openArticle"):tr("preview"))+'</span></'+tag+'>';
-  const meta=[item.group,item.format,item.date||item.size].filter(Boolean).join("  ·  ");
+  const meta=[item.group,item.format,item.date||item.size,filmDetails(item)].filter(Boolean).join("  ·  ");
   return '<div class="result-row"><span class="file-icon">'+svg(info.icon,19)+'</span><div class="row-meta">'+titleLink+'<small>'+escape(meta)+'</small></div><div class="row-actions">'+action+downloadAnchor(item,true)+'</div></div>';
 }
 function renderTile(item) {
-  return '<button type="button" class="media-card"'+previewAttr(item)+'><span class="cover"><img loading="lazy" src="'+escape(item.thumb)+'" alt="">'+(item.category==="video"?'<span class="play-symbol">'+svg("play",18)+'</span>':'')+'</span><span class="media-info"><small>'+escape([item.group,item.size].filter(Boolean).join("  ·  "))+'</small><span class="card-title" dir="auto">'+escape(item.title)+'</span></span></button>';
+  return '<button type="button" class="media-card"'+previewAttr(item)+'><span class="cover"><img loading="lazy" src="'+escape(item.thumb)+'" alt="">'+(item.category==="video"?'<span class="play-symbol">'+svg("play",18)+'</span>':'')+'</span><span class="media-info"><small>'+escape([item.group,item.size,filmDetails(item)].filter(Boolean).join("  ·  "))+'</small><span class="card-title" dir="auto">'+escape(item.title)+'</span></span></button>';
 }
 function matches(item) {
   if(state.category!=="all"&&item.category!==state.category || state.group&&item.group!==state.group)return false;
   const words=state.query.trim().toLowerCase().split(/\s+/).filter(Boolean);
-  const index=[item.title,item.group,item.format,item.date,item.fileName,item.description,categoryInfo[item.category].name].join(" ").normalize("NFKC").toLowerCase();
+  const index=[item.title,item.group,item.format,item.date,item.fileName,item.description,categoryInfo[item.category].name,filmDetails(item)].join(" ").normalize("NFKC").toLowerCase();
   return words.every(word=>index.includes(word.normalize("NFKC")));
 }
 function renderResults() {
@@ -159,32 +200,11 @@ function renderResults() {
   else $("#results").innerHTML='<div class="result-list">'+visible.map(renderRow).join("")+'</div>';
   $("#pagination").innerHTML=pages>1?'<button type="button" class="mini-action" data-page="-1" '+(state.page===1?"disabled":"")+'>'+tr("previous")+'</button><span>'+state.page+' / '+pages+'</span><button type="button" class="mini-action" data-page="1" '+(state.page===pages?"disabled":"")+'>'+tr("next")+'</button>':"";
 }
-const bridgeManifest = siteFile("assets/bridge-4k/index.m3u8");
-const bridgeFallback = siteFile("assets/the-bridge-zh.mp4");
-const chineseBridge = {
-  quality:"4K", manifest:bridgeManifest, src:window.XB_OFFLINE?.film,
-  fallback:window.XB_OFFLINE ? "" : bridgeFallback, duration:328.84
-};
-const bridgeIds = {
-  zh:"G0Cxq0X5mvE", en:"G0Cxq0X5mvE", ko:"R0yallf_jrk", es:"Q8DBtSvLKxA", ar:"c4X8fsAEBM4",
-  vi:"X5ThxHo5Lk0", ja:"GO1pZx-MV_8", th:"enVBlmJdsLU", he:"C7lkT42mLbg"
-};
-function youtubeId(item) {
-  const url = new URL(item.source,location.href);
-  return url.searchParams.get("v") || url.pathname.split("/").filter(Boolean).at(-1);
-}
-function highestSource(item) {
-  if (!item || item.category !== "video") return null;
-  if (item.nativeVideo === bridgeFallback) return chineseBridge;
-  const origin = window.XB_FILMS?.[lang+":"+youtubeId(item)];
-  const drive = (item.originalDownload || item.download || "").match(/\/d\/([\w-]+)/)?.[1];
-  if (origin && (!origin.driveId || origin.driveId === drive)) return origin;
-  return item.nativeVideo ? {src:item.nativeVideo,quality:item.quality || item.format} : null;
-}
 let viewerPlayback;
 
 function createFilmPlayback(media, notice, source, showQuality) {
   let hls;
+  let activeSource = source;
   let quality = source.quality;
   let started = false;
   let failed = false;
@@ -195,6 +215,18 @@ function createFilmPlayback(media, notice, source, showQuality) {
 
   function fail() {
     if (failed || disposed) return;
+    if (activeSource.alternate) {
+      const position = media.currentTime;
+      activeSource = activeSource.alternate;
+      started = false;
+      hls?.destroy();
+      hls = null;
+      media.removeAttribute("src");
+      media.load();
+      if (position > 0) media.addEventListener("loadedmetadata",() => {media.currentTime = position;},{once:true});
+      play();
+      return;
+    }
     failed = true;
     resumeAt = Number.isFinite(media.currentTime) ? media.currentTime : 0;
     media.pause();
@@ -211,25 +243,26 @@ function createFilmPlayback(media, notice, source, showQuality) {
     if (!started) {
       started = true;
       const nativeHls = media.canPlayType("application/vnd.apple.mpegurl");
-      if (source.src) {
-        media.src = source.src;
+      if (activeSource.src) {
+        media.src = activeSource.src;
       } else if (nativeHls && /Apple/.test(navigator.vendor)) {
-        media.src = source.manifest;
+        media.src = activeSource.manifest;
       } else if (window.Hls?.isSupported()) {
         hls = new Hls({maxBufferLength:18, backBufferLength:12});
         hls.on(Hls.Events.ERROR, (_, data) => { if (data.fatal) fail(); });
         hls.attachMedia(media);
-        hls.loadSource(source.manifest);
+        hls.loadSource(activeSource.manifest);
       } else if (nativeHls) {
-        media.src = source.manifest;
+        media.src = activeSource.manifest;
       } else {
         fail();
         return;
       }
     }
     if (media.ended) media.currentTime = 0;
+    const attempt = activeSource;
     media.play().catch(error => {
-      if (error.name !== "AbortError" && error.name !== "NotAllowedError") fail();
+      if (attempt === activeSource && error.name !== "AbortError" && error.name !== "NotAllowedError") fail();
     });
   }
 
@@ -237,12 +270,13 @@ function createFilmPlayback(media, notice, source, showQuality) {
     hls?.destroy();
     hls = null;
     quality = "540p";
+    activeSource = {src:source.fallback};
+    started = false;
     failed = false;
     showQuality(quality);
     if (resumeAt > 0) media.addEventListener("loadedmetadata", () => {
       if (Number.isFinite(media.duration)) media.currentTime = Math.min(resumeAt,media.duration);
     }, {once:true});
-    media.src = source.fallback;
     play();
   }
   showQuality(quality);
@@ -267,7 +301,7 @@ function openViewer(item) {
   viewerPlayback?.dispose();
   viewerPlayback=null;
   dialogOpener=document.activeElement;
-  $("#viewer-type").textContent=categoryInfo[item.category].name+"  /  "+item.format;
+  $("#viewer-type").textContent=[categoryInfo[item.category].name,item.format,item.englishPlaybackKey ? tr("englishEdition") : ""].filter(Boolean).join("  /  ");
   $("#viewer-title").textContent=item.title;
   const stage=$("#viewer-stage");
   $("#bridge-film").pause();
@@ -296,7 +330,7 @@ function openViewer(item) {
     $("#viewer-actions").prepend(notice);
     notice.querySelector("a").href = item.source;
     viewerPlayback = createFilmPlayback(media, notice, source, quality => {
-      $("#viewer-type").textContent = tr("cat.video")+"  /  "+quality;
+      $("#viewer-type").textContent = [tr("cat.video"),quality,editionLabel(source)].filter(Boolean).join("  /  ");
     });
     viewerPlayback.play();
   }
@@ -331,14 +365,16 @@ readRoute();
 
 const bridgeVideo = $("#bridge-film");
 const startFilm = $("#film-start");
-const localBridge = films.find(item=>youtubeId(item)===bridgeIds[lang]);
-const localizedSource = highestSource(localBridge);
-if (lang !== "zh" && localizedSource && localBridge) {
-  $(".film-description strong").textContent = localBridge.title;
-  $(".film-description [data-i18n=chineseAudio]").textContent = languages[lang].name;
-  startFilm.setAttribute("aria-label",localBridge.title);
-  bridgeVideo.setAttribute("aria-label",localBridge.title);
-  $("#film-error a").href=localBridge.source;
+const localBridge = films.find(item=>youtubeId(item)===bridgeIds[lang]) || films.find(item=>youtubeId(item)===bridgeIds.en);
+const englishBridge = window.XB_FILMS?.["en:"+bridgeIds.en];
+const localizedSource = highestSource(localBridge) || (lang !== "zh" && englishBridge ? {...englishBridge,fallbackLocale:"en"} : null);
+if (lang !== "zh" && localizedSource) {
+  const title = localBridge?.title || localizedSource.title;
+  $(".film-description strong").textContent = title;
+  $(".film-description [data-i18n=chineseAudio]").textContent = editionLabel(localizedSource) || languages[lang].name;
+  startFilm.setAttribute("aria-label",title);
+  bridgeVideo.setAttribute("aria-label",title);
+  $("#film-error a").href=localBridge?.source || "https://www.youtube.com/watch?v="+bridgeIds.en;
   if (localizedSource.duration) {
     const seconds=Math.round(localizedSource.duration);
     $(".runtime").lastChild.textContent=Math.floor(seconds/60)+":"+String(seconds%60).padStart(2,"0");

@@ -10,6 +10,8 @@ html:lang(ar),html:lang(he) { --mono:Inter,"Arial",sans-serif }
 [dir=rtl] .brand { direction:ltr }
 [dir=rtl] .top-inner nav { margin-left:0; margin-inline-start:auto }
 [dir=rtl] .tools { border-left:0; border-inline-start:1px solid var(--line); padding-left:0; padding-inline-start:12px }
+.lang-menu a[aria-current="page"] { color:var(--acid) }
+.lang-menu { max-height:calc(100dvh - 68px); overflow-y:auto; overscroll-behavior:contain }
 [dir=rtl] .lang-menu { inset-inline-end:0; inset-inline-start:auto }
 [dir=rtl] .hero,[dir=rtl] .feature-card,[dir=rtl] .media-card,[dir=rtl] .film-start,[dir=rtl] .row-title,[dir=rtl] #command-panel { text-align:start }
 [dir=rtl] .film-caption { left:auto; right:clamp(12px,2vw,28px) }

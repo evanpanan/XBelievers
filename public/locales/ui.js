@@ -37,6 +37,7 @@
     bridgeLabel: ["《桥梁》中文配音版","The Bridge, Chinese audio","브리지, 중국어 음성","El puente, audio en chino","الجسر، بصوت صيني","Cây cầu, âm thanh tiếng Trung","『架け橋』中国語音声","สะพาน ฉบับเสียงภาษาจีน","הגשר, שמע בסינית"],
     playBridge: ["播放《桥梁》中文配音版","Play The Bridge with Chinese audio","브리지 중국어 음성으로 재생","Reproducir El puente con audio en chino","شغّل فيلم الجسر بصوت صيني","Phát Cây cầu với âm thanh tiếng Trung","『架け橋』を中国語音声で再生","เล่นวิดีโอสะพานฉบับเสียงภาษาจีน","הפעלת הסרט הגשר עם שמע בסינית"],
     replayBridge: ["重新播放《桥梁》中文配音版","Replay The Bridge with Chinese audio","브리지 중국어 음성으로 다시 재생","Volver a reproducir El puente en chino","أعد تشغيل فيلم الجسر بصوت صيني","Phát lại Cây cầu với âm thanh tiếng Trung","『架け橋』を中国語音声でもう一度再生","เล่นวิดีโอสะพานฉบับเสียงภาษาจีนอีกครั้ง","הפעלה חוזרת של הסרט הגשר עם שמע בסינית"],
+    englishEdition: ["英文版","English edition","영어판","Versión en inglés","النسخة الإنجليزية","Bản tiếng Anh","英語版","ฉบับภาษาอังกฤษ","גרסה באנגלית"],
     chineseAudio: ["中文配音","Chinese audio","중국어 음성","Audio en chino","صوت صيني","Âm thanh tiếng Trung","中国語音声","เสียงภาษาจีน","שמע בסינית"],
     switch540: ["改播 540p","Switch to 540p","540p로 전환","Cambiar a 540p","التبديل إلى 540p","Chuyển sang 540p","540pに切り替え","เปลี่ยนเป็น 540p","מעבר ל־540p"],
     youtube: ["前往 YouTube 观看","Watch on YouTube","YouTube에서 보기","Ver en YouTube","شاهد على YouTube","Xem trên YouTube","YouTubeで見る","ดูบน YouTube","צפייה ב־YouTube"],

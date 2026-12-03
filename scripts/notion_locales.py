@@ -13,7 +13,7 @@ import unicodedata
 from urllib.parse import urlsplit
 from uuid import UUID
 
-from notion_catalog import ROOT, attachment_url, links, value, valid_url, youtube_id
+from notion_catalog import ROOT, attachment_url, english_original, links, value, valid_url, youtube_id
 from sync_notion import curl, read_blocks, resize, write_xlsx
 
 
@@ -113,6 +113,7 @@ def compile_edition(blocks,root_id,source_url,lang,edition_ids):
         item=add(block,"video",title_hint,path[0] if path else "",format="YouTube" if yt else "MP4",source=src,
                  preview="https://www.youtube-nocookie.com/embed/"+yt if yt else src,download=download,
                  thumb=f"https://i.ytimg.com/vi/{yt}/hqdefault.jpg" if yt else "")
+        if original := english_original(block): item["englishVideoId"] = original
         if download: item["downloadProvider"]="Google Drive"
         included_media.add(block["id"])
 
@@ -233,6 +234,8 @@ def sync(site,fixture_dir=None,dry_run=False):
                 for item in catalog["items"]:
                     if item["category"]=="article":writer.writerow([item.get("date",""),item["group"],item["title"],item["format"],item["source"]])
             print(lang,dict(Counter(i["category"] for i in catalog["items"])),flush=True)
+        english_films = [item for item in catalogs["en"]["items"] if item["category"] == "video"]
+        (stage/"locales/english-films.json").write_text(json.dumps(english_films,ensure_ascii=False,separators=(",",":"))+"\n","utf-8")
         with ThreadPoolExecutor(6) as pool:
             list(pool.map(lambda job:make_preview(*job),pending))
         changed=0

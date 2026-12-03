@@ -47,6 +47,15 @@ def youtube_id(url):
     return candidate if re.fullmatch(r"[\w-]{11}", candidate) else ""
 
 
+def english_original(block):
+    # Editors can link the original English upload in a localized video's Notion caption.
+    caption = block.get("properties", {}).get("caption", [])
+    urls = links({"properties": {"title": caption}})
+    own = youtube_id(value(block, "source"))
+    originals = {video for _, url in urls if (video := youtube_id(url)) and video != own}
+    return originals.pop() if len(originals) == 1 else None
+
+
 def attachment_url(block):
     source = value(block, "source")
     if valid_url(source):
@@ -149,6 +158,7 @@ def compile_catalog(blocks, previous):
             downloads = [url for other in siblings if other["type"]=="text" for _,url in links(other)]
             direct = downloads[0] if downloads else ""
             item=add(block,"video",label or (parents[-1] if parents else "影片"),format="YouTube" if yt else "视频",source=src,download=direct,preview="https://www.youtube-nocookie.com/embed/"+yt if yt else src,thumb=f"thumbs/{block['id']}.webp" if yt else "",group="品牌影片" if len(parents)<=2 else parents[-2])
+            if original := english_original(block): item["englishVideoId"] = original
             if direct: item["downloadProvider"]="Google Drive" if urlsplit(direct).hostname=="drive.google.com" else "原片"
             old = old_items.get(item["id"],{})
             if old.get("nativeVideo") and yt and youtube_id(old.get("source",""))==yt:

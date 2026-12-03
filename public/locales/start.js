@@ -18,6 +18,8 @@
   async function loadCatalog() {
     if (lang === "zh") await loadScript("/catalog.js");
     else window.XMAX_CATALOG = await readJSON("/locales/catalogs/"+lang+".json");
+  }
+  function resolvePaths() {
     for (const item of window.XMAX_CATALOG.items) {
       for (const key of ["thumb","nativeVideo","poster","preview","download"]) {
         if (item[key] && !/^(https?:\/\/|\/)/i.test(item[key])) item[key] = "/"+item[key];
@@ -29,7 +31,13 @@
   document.querySelector('link[rel="canonical"]').href = canonical;
   document.querySelector('meta[property="og:url"]').content = canonical;
   try {
-    await Promise.all([loadCatalog(),readJSON("/assets/films.json").then(data => {window.XB_FILMS=data;})]);
+    const [,filmMap,englishFilms] = await Promise.all([
+      loadCatalog(),readJSON("/assets/films.json").catch(() => ({})),
+      lang === "en" ? [] : readJSON("/locales/english-films.json").catch(() => [])
+    ]);
+    window.XB_FILMS = filmMap;
+    window.XB_completeFilms(window.XMAX_CATALOG,englishFilms,filmMap,lang);
+    resolvePaths();
     await loadScript("/app.js");
     await loadScript("/command.js");
   } catch (error) {

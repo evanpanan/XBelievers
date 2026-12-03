@@ -9,6 +9,8 @@ on:
       - 'scripts/sync_notion.py'
       - 'scripts/notion_catalog.py'
       - 'scripts/notion_locales.py'
+      - 'scripts/sync_films.py'
+      - 'scripts/film_media.py'
       - 'scripts/notion-requirements.txt'
   workflow_dispatch:
 
@@ -44,7 +46,7 @@ jobs:
           python scripts/notion_locales.py --site-dir public
       - name: Publish changes on main
         run: |
-          git add -A -- public/catalog.js public/article-index.csv public/docs public/thumbs public/previews public/locales/catalogs public/locales/indexes public/locales/media
+          git add -A -- public/catalog.js public/article-index.csv public/docs public/thumbs public/previews public/locales/catalogs public/locales/english-films.json public/locales/indexes public/locales/media
           if git diff --cached --quiet; then
             echo "The public library is up to date."
             exit 0
@@ -52,4 +54,41 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git commit -m "Sync published Notion library"
+          git push origin HEAD:main
+
+  films:
+    needs: synchronize
+    runs-on: ubuntu-latest
+    timeout-minutes: 100
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: main
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with:
+          python-version: '3.12'
+      - name: Identify new or replaced official film editions
+        id: plan
+        run: python scripts/sync_films.py --site-dir public --dry-run
+      - name: Install film import tools
+        if: steps.plan.outputs.needed == 'true'
+        run: |
+          if ! command -v ffmpeg >/dev/null; then
+            sudo apt-get update -qq
+            sudo apt-get install -y --no-install-recommends ffmpeg
+          fi
+          python -m pip install --quiet gdown==5.2.0
+      - name: Mirror and verify public originals
+        if: steps.plan.outputs.needed == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python scripts/sync_films.py --site-dir public
+      - name: Publish verified playback mappings
+        if: steps.plan.outputs.needed == 'true'
+        run: |
+          git add -- public/assets/films.json
+          if git diff --cached --quiet; then exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Sync verified original film editions"
           git push origin HEAD:main

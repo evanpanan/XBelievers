@@ -8,7 +8,7 @@
     order,
     heading: normalize(item.title),
     words: normalize([item.title, item.group, item.format, item.date, item.fileName, item.description,
-      categoryInfo[item.category].name].filter(Boolean).join(" "))
+      categoryInfo[item.category].name,filmDetails(item)].filter(Boolean).join(" "))
   }));
   const panel = document.createElement("dialog");
   panel.id = "command-panel";
@@ -73,7 +73,7 @@
     title.textContent = item.title;
     const meta = document.createElement("small");
     meta.dir = "auto";
-    meta.textContent = [item.group, item.format, item.date || item.size].filter(Boolean).join("  ·  ");
+    meta.textContent = [item.group, item.format, item.date || item.size, filmDetails(item)].filter(Boolean).join("  ·  ");
     copy.append(title, meta);
     const action = document.createElement("span");
     action.className = "cmd-action";
