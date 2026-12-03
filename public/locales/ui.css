@@ -1,0 +1,41 @@
+/* Keep resource titles in their source language and let each interface flow naturally. */
+.library-title { overflow-wrap:anywhere }
+.film-description small b,.kicker b { font-weight:inherit }
+[dir=rtl] .overline,[dir=rtl] .kicker { letter-spacing:normal }
+html:not(:lang(zh)):not(:lang(ja)):not(:lang(ko)) .hero h1 { font-size:clamp(2.65rem,4.4vw,4.75rem); line-height:1.07 }
+html:not(:lang(zh)) .category-tile>span:last-child { min-width:0 }
+html:not(:lang(zh)) .category-tile b, .cmd-copy strong, .row-title { overflow-wrap:anywhere }
+html:not(:lang(zh)) .hero-actions .button { padding-inline:clamp(10px,1.4vw,18px) }
+html:lang(ar),html:lang(he) { --mono:Inter,"Arial",sans-serif }
+[dir=rtl] .brand { direction:ltr }
+[dir=rtl] .top-inner nav { margin-left:0; margin-inline-start:auto }
+[dir=rtl] .tools { border-left:0; border-inline-start:1px solid var(--line); padding-left:0; padding-inline-start:12px }
+[dir=rtl] .lang-menu { inset-inline-end:0; inset-inline-start:auto }
+[dir=rtl] .hero,[dir=rtl] .feature-card,[dir=rtl] .media-card,[dir=rtl] .film-start,[dir=rtl] .row-title,[dir=rtl] #command-panel { text-align:start }
+[dir=rtl] .film-caption { left:auto; right:clamp(12px,2vw,28px) }
+[dir=rtl] .runtime { right:auto; left:16px; direction:ltr }
+[dir=rtl] .cover-tag { left:auto; right:12px }
+[dir=rtl] .category-tile:not(:first-child)::before { right:0; left:auto }
+[dir=rtl] .footer-inner>a:last-child { margin-left:0; margin-inline-start:auto }
+[dir=rtl] .archive-options select { padding-left:30px; padding-right:10px }
+[dir=rtl] .archive-options label i { left:9px; right:auto }
+[dir=rtl] .hero h1>span:first-child { direction:ltr; unicode-bidi:isolate }
+[dir=rtl] h1,[dir=rtl] h2,[dir=rtl] .brand,[dir=rtl] .row-title { letter-spacing:normal }
+[dir=rtl] .row-meta,[dir=rtl] .feature-info,[dir=rtl] .media-info,[dir=rtl] .cmd-copy { text-align:start }
+@media(max-width:680px) {
+  html:not(:lang(zh)) .hero h1 { display:block; font-size:clamp(2rem,8vw,3.1rem); }
+  html:not(:lang(zh)) .hero h1 br { display:block }
+  html:not(:lang(zh)) .hero-actions { gap:6px }
+  html:not(:lang(zh)) .category-tile b { font-size:.7rem; line-height:1.22 }
+  html:not(:lang(zh)) .category-tile small { font-size:.61rem; line-height:1.2 }
+  html:not(:lang(zh)) .category-tile>span:last-child { padding-inline:2px }
+  html:not(:lang(zh)) .tools summary i:first-child { display:none }
+  html:not(:lang(zh)) .top-inner { gap:4px }
+  html:not(:lang(zh)) .top-inner nav a.intel-nav { max-width:86px; white-space:normal; line-height:1.15; text-align:center }
+  html:not(:lang(zh)) .section-head h2 { font-size:clamp(1.45rem,6vw,1.83rem) }
+  html:not(:lang(zh)) .footer-inner { flex-wrap:wrap; gap:8px 14px; padding-block:14px }
+  [dir=rtl] .tools { padding-inline-start:4px }
+}
+@media(orientation:landscape) and (max-height:560px) and (min-width:565px) {
+  html:not(:lang(zh)) .hero h1 { font-size:clamp(1.75rem,4vw,2.45rem) }
+}

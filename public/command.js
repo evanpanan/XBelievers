@@ -12,20 +12,20 @@
   }));
   const panel = document.createElement("dialog");
   panel.id = "command-panel";
-  panel.setAttribute("aria-label", "全站资料搜索");
+  panel.setAttribute("aria-label", uiText("cmdTitle"));
   panel.innerHTML = `
     <div class="cmd-shell">
       <div class="cmd-search">
         <span class="cmd-glass">${svg("search", 24)}</span>
-        <input id="command-query" type="text" role="combobox" aria-label="搜索全部资料"
+        <input id="command-query" type="text" role="combobox" aria-label="${escape(uiText("cmdInput"))}"
           aria-autocomplete="list" aria-expanded="false" aria-controls="command-results"
-          placeholder="搜索标题、关键词或文件格式…" autocomplete="off" spellcheck="false" enterkeyhint="go">
-        <button type="button" class="cmd-dismiss" aria-label="关闭搜索">${svg("close",16)}</button>
+          placeholder="${escape(uiText("cmdPlaceholder"))}" dir="auto" autocomplete="off" spellcheck="false" enterkeyhint="go">
+        <button type="button" class="cmd-dismiss" aria-label="${escape(uiText("cmdClose"))}">${svg("close",16)}</button>
       </div>
-      <div class="cmd-filters" role="group" aria-label="限定搜索类别"></div>
+      <div class="cmd-filters" role="group" aria-label="${escape(uiText("cmdFilters"))}"></div>
       <div class="cmd-status" role="status" aria-live="polite"></div>
-      <div class="cmd-list" id="command-results" role="listbox" aria-label="资料搜索结果"></div>
-      <div class="cmd-footer" aria-hidden="true"><span><kbd>↑</kbd><kbd>↓</kbd> 选择</span><span><kbd>↵</kbd> 打开</span><span><kbd>esc</kbd> 关闭</span></div>
+      <div class="cmd-list" id="command-results" role="listbox" aria-label="${escape(uiText("cmdResults"))}"></div>
+      <div class="cmd-footer" aria-hidden="true"><span><kbd>↑</kbd><kbd>↓</kbd> ${escape(uiText("select"))}</span><span><kbd>↵</kbd> ${escape(uiText("open"))}</span><span><kbd>esc</kbd> ${escape(uiText("close"))}</span></div>
     </div>`;
   document.body.append(panel);
   const input = panel.querySelector("#command-query");
@@ -38,7 +38,7 @@
   let opener;
   let composing = false;
 
-  for (const [key, label] of [["all", "全部"], ...Object.entries(categoryInfo).map(([key, info]) => [key, info.short])]) {
+  for (const [key, label] of [["all", uiText("all")], ...Object.entries(categoryInfo).map(([key, info]) => [key, info.short])]) {
     const button = document.createElement("button");
     button.type = "button";
     button.dataset.kind = key;
@@ -69,8 +69,10 @@
     const copy = document.createElement("span");
     copy.className = "cmd-copy";
     const title = document.createElement("strong");
+    title.dir = "auto";
     title.textContent = item.title;
     const meta = document.createElement("small");
+    meta.dir = "auto";
     meta.textContent = [item.group, item.format, item.date || item.size].filter(Boolean).join("  ·  ");
     copy.append(title, meta);
     const action = document.createElement("span");
@@ -118,7 +120,7 @@
     appendResults();
     selected = -1;
     input.removeAttribute("aria-activedescendant");
-    status.textContent = matches.length ? matches.length + " 项资料" : "没有找到匹配的资料";
+    status.textContent = matches.length ? uiText("count.results",{count:matches.length}) : uiText("noResults");
     if (matches.length) select(0);
     list.scrollTop = 0;
   }

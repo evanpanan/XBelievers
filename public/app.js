@@ -1,18 +1,20 @@
 "use strict";
-const {items, links} = window.XMAX_CATALOG;
+const {items} = window.XMAX_CATALOG;
+const {lang, languages} = window.XB_I18N;
+const tr = window.uiText;
+const siteFile = path => (window.XB_OFFLINE ? "" : "/") + path;
+const originalLink = document.querySelector("#original-notion");
+if (originalLink && window.XMAX_CATALOG.sourceUrl) originalLink.href = window.XMAX_CATALOG.sourceUrl;
 const sourceUpdated = document.querySelector("#source-updated");
 if (sourceUpdated && Number.isFinite(window.XMAX_CATALOG.sourceUpdatedAt)) {
-  const day = new Intl.DateTimeFormat("zh-CN", {timeZone:"Asia/Shanghai",year:"numeric",month:"2-digit",day:"2-digit"}).format(window.XMAX_CATALOG.sourceUpdatedAt);
-  sourceUpdated.textContent = "Notion 更新于 " + day;
+  const day = new Intl.DateTimeFormat(languages[lang].tag, {timeZone:"Asia/Shanghai",year:"numeric",month:"2-digit",day:"2-digit"}).format(window.XMAX_CATALOG.sourceUpdatedAt);
+  sourceUpdated.textContent = tr("updated",{date:day});
   sourceUpdated.hidden = false;
 }
-const categoryInfo = {
-  video: {name:"专题影片", short:"影片", icon:"film", unit:"部影片"},
-  document: {name:"公司文档", short:"文档", icon:"file", unit:"份文档"},
-  article: {name:"精选文章", short:"文章", icon:"news", unit:"条索引"},
-  poster: {name:"海报图库", short:"海报", icon:"image", unit:"张海报"},
-  guide: {name:"购股教程", short:"教程", icon:"book", unit:"份教程"}
-};
+const categoryInfo = Object.fromEntries(
+  Object.entries({video:"film",document:"file",article:"news",poster:"image",guide:"book"}).map(([type,icon]) =>
+    [type, {icon, name:tr("cat."+type), short:tr("short."+type)}])
+);
 const paths = {
   grid:'<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>',
   film:'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 4v16m10-16v16M3 9h4m10 0h4M3 15h4m10 0h4"/>',
@@ -41,12 +43,35 @@ const groupSelect = $("#group");
 let dialogOpener;
 const pageSize = 20;
 document.querySelectorAll("[data-icon]").forEach(el=>{el.innerHTML=svg(el.dataset.icon,el.dataset.icon==="chevron"?13:18);});
-$("#lang-options").innerHTML=links.filter(l=>l.group==="其他语言版本").map(l=>'<a href="'+escape(l.url)+'"'+ext+'>'+escape(l.title)+svg("external",13)+'</a>').join("");
 const languageMenu = $(".langs");
+const languageOptions = $("#lang-options");
+for (const [code, locale] of Object.entries(languages)) {
+  const link = document.createElement("a");
+  link.lang = locale.tag;
+  link.hreflang = locale.tag;
+  link.dir = locale.dir || "ltr";
+  link.dataset.language = code;
+  link.textContent = locale.name;
+  if (code === lang) {
+    link.setAttribute("aria-current","page");
+    link.insertAdjacentHTML("beforeend",svg("check",15));
+  }
+  languageOptions.append(link);
+}
+function updateLanguageLinks() {
+  for (const link of languageOptions.children) {
+    const code = link.dataset.language;
+    const url = window.XB_OFFLINE?.localeURL?.(code) || (code==="zh" ? "/" : "/"+code+"/");
+    link.href = url + location.hash;
+  }
+}
+updateLanguageLinks();
+languageMenu.addEventListener("toggle",updateLanguageLinks);
+window.addEventListener("hashchange",updateLanguageLinks);
 document.addEventListener("click",e=>{if(!languageMenu.contains(e.target))languageMenu.open=false;});
 document.addEventListener("keydown",e=>{if(e.key==="Escape")languageMenu.open=false;});
 $("#category-strip").innerHTML=Object.entries(categoryInfo).map(([type,info])=>
-  '<a class="category-tile" href="#'+type+'"><span class="cat-icon">'+svg(info.icon,25)+'</span><span><b>'+info.name+'</b><small>'+ofType(type).length+' '+info.unit+'</small></span></a>'
+  '<a class="category-tile" href="#'+type+'"><span class="cat-icon">'+svg(info.icon,25)+'</span><span><b>'+info.name+'</b><small>'+tr('count.'+type,{count:ofType(type).length})+'</small></span></a>'
 ).join("");
 const previewAttr = item => ' data-open="'+escape(item.id)+'"';
 function featureCard(item, title, meta) {
@@ -55,23 +80,23 @@ function featureCard(item, title, meta) {
   const cover = item.thumb
     ? '<img loading="lazy" decoding="async" src="'+escape(item.thumb)+'" alt="">'
     : '<span class="feature-fallback" aria-hidden="true">'+svg(info.icon,36)+'</span>';
-  return '<button type="button" class="feature-card"'+previewAttr(item)+'><span class="cover">'+cover+'<span class="cover-tag">'+svg(info.icon,14)+info.name+'</span>'+(item.category==="video"?'<span class="play-symbol">'+svg("play",19)+'</span>':'')+'</span><span class="feature-info"><small>'+escape(meta)+'</small><span class="card-title">'+escape(title || item.title)+'</span></span></button>';
+  return '<button type="button" class="feature-card"'+previewAttr(item)+'><span class="cover">'+cover+'<span class="cover-tag">'+svg(info.icon,14)+info.name+'</span>'+(item.category==="video"?'<span class="play-symbol">'+svg("play",19)+'</span>':'')+'</span><span class="feature-info"><small>'+escape(meta)+'</small><span class="card-title" dir="auto">'+escape(title || item.title)+'</span></span></button>';
 }
 const docs = ofType("document");
 const films = ofType("video");
 const posters = ofType("poster");
-const leadDoc = docs.find(item=>item.title.includes("星辰大海") && !/简版|精简/.test(item.title));
+const leadDoc = lang==="zh" && docs.find(item=>item.title.includes("星辰大海") && !/简版|精简/.test(item.title));
 const leadFilm = films.find(item=>item.title.includes("投资埃隆")) || films[0];
-const spacePosters = posters.filter(item=>/^太空\d+$/.test(item.title) && item.thumb);
+const spacePosters = (lang==="zh" ? posters : []).filter(item=>/^太空\d+$/.test(item.title) && item.thumb);
 const posterCovers = [2,0,4].map(n=>spacePosters[n]).filter(Boolean);
-let featuredPoster = featureCard(posters[0], "", "POSTER  /  海报");
+let featuredPoster = featureCard(posters[0], "", tr("cat.poster"));
 if (posterCovers.length) {
   const images = posterCovers.map(item=>'<img loading="lazy" decoding="async" src="'+escape(item.thumb)+'" alt="">').join("");
-  featuredPoster = '<button type="button" class="feature-card" id="space-set"><span class="cover poster-montage">'+images+'<span class="cover-tag">'+svg("image",14)+'海报合集</span></span><span class="feature-info"><small>POSTERS  /  '+spacePosters.length+' 张</small><span class="card-title">太空系列海报</span></span></button>';
+  featuredPoster = '<button type="button" class="feature-card" id="space-set"><span class="cover poster-montage">'+images+'<span class="cover-tag">'+svg("image",14)+tr("posterCollection")+'</span></span><span class="feature-info"><small>'+tr("count.poster",{count:spacePosters.length})+'</small><span class="card-title" dir="auto">'+tr("spacePosters")+'</span></span></button>';
 }
 const lead = leadDoc || docs[0];
-$("#features").innerHTML = featureCard(lead, leadDoc ? "与马斯克共赴星辰大海" : "", leadDoc ? "PDF  /  详细版" : (lead?.format || "文档"))
-  + featureCard(leadFilm, "", "VIDEO  /  专题影片") + featuredPoster;
+$("#features").innerHTML = featureCard(lead, leadDoc ? "与马斯克共赴星辰大海" : "", leadDoc ? "PDF  /  "+tr("detailed") : (lead?.format || tr("short.document")))
+  + featureCard(leadFilm, "", tr("cat.video")) + featuredPoster;
 $("#featured").hidden = !$("#features").children.length;
 function setCategory(type,query="") {
   state.category=Object.hasOwn(categoryInfo,type)?type:"all";
@@ -90,14 +115,14 @@ function renderFilters() {
     if(link.hash==="#"+state.category) link.setAttribute("aria-current","true");
     else link.removeAttribute("aria-current");
   });
-  $("#filters").innerHTML=[["all","全部"],...Object.entries(categoryInfo).map(([k,v])=>[k,v.short])].map(([id,label])=>
+  $("#filters").innerHTML=[["all",tr("all")],...Object.entries(categoryInfo).map(([k,v])=>[k,v.short])].map(([id,label])=>
     '<button type="button" data-filter="'+id+'" aria-pressed="'+(state.category===id)+'">'+label+'</button>').join("");
   const groups=state.category==="all"?[]:[...new Set(ofType(state.category).map(i=>i.group).filter(Boolean))];
   $("#group-label").hidden=groups.length<=1;
-  groupSelect.innerHTML='<option value="">全部子分类</option>'+groups.map(s=>'<option value="'+escape(s)+'">'+escape(s)+'</option>').join("");
+  groupSelect.innerHTML='<option value="">'+tr('allGroups')+'</option>'+groups.map(s=>'<option value="'+escape(s)+'">'+escape(s)+'</option>').join("");
   groupSelect.value=state.group;
 }
-const downloadLabel = item => item.nativeVideo?"下载 540p 中文版":item.category==="video"?"Google Drive 原片":item.category==="poster"?"下载原图":"下载原件";
+const downloadLabel = item => item.nativeVideo?tr("download540"):item.category==="video"?tr("driveOriginal"):item.category==="poster"?tr("downloadImage"):tr("downloadFile");
 function downloadAnchor(item, compact=false) {
   if(!item.download)return "";
   const remote=/^https?:/.test(item.download);
@@ -108,13 +133,13 @@ function renderRow(item) {
   const info=categoryInfo[item.category], article=item.category==="article";
   const attrs=article?' href="'+escape(item.source)+'"'+ext:previewAttr(item)+' type="button"';
   const tag=article?"a":"button";
-  const titleLink='<'+tag+attrs+' class="row-title">'+escape(item.title)+'</'+tag+'>';
-  const action='<'+tag+attrs+' class="mini-action" aria-label="'+(article?"打开原文":"预览")+'，'+escape(item.title)+'">'+svg(article?"external":"view",15)+'<span class="open-label">'+(article?"阅读原文":"预览")+'</span></'+tag+'>';
+  const titleLink='<'+tag+attrs+' class="row-title" dir="auto">'+escape(item.title)+'</'+tag+'>';
+  const action='<'+tag+attrs+' class="mini-action" aria-label="'+(article?tr("openArticle"):tr("preview"))+'，'+escape(item.title)+'">'+svg(article?"external":"view",15)+'<span class="open-label">'+(article?tr("openArticle"):tr("preview"))+'</span></'+tag+'>';
   const meta=[item.group,item.format,item.date||item.size].filter(Boolean).join("  ·  ");
   return '<div class="result-row"><span class="file-icon">'+svg(info.icon,19)+'</span><div class="row-meta">'+titleLink+'<small>'+escape(meta)+'</small></div><div class="row-actions">'+action+downloadAnchor(item,true)+'</div></div>';
 }
 function renderTile(item) {
-  return '<button type="button" class="media-card"'+previewAttr(item)+'><span class="cover"><img loading="lazy" src="'+escape(item.thumb)+'" alt="">'+(item.category==="video"?'<span class="play-symbol">'+svg("play",18)+'</span>':'')+'</span><span class="media-info"><small>'+escape([item.group,item.size].filter(Boolean).join("  ·  "))+'</small><span class="card-title">'+escape(item.title)+'</span></span></button>';
+  return '<button type="button" class="media-card"'+previewAttr(item)+'><span class="cover"><img loading="lazy" src="'+escape(item.thumb)+'" alt="">'+(item.category==="video"?'<span class="play-symbol">'+svg("play",18)+'</span>':'')+'</span><span class="media-info"><small>'+escape([item.group,item.size].filter(Boolean).join("  ·  "))+'</small><span class="card-title" dir="auto">'+escape(item.title)+'</span></span></button>';
 }
 function matches(item) {
   if(state.category!=="all"&&item.category!==state.category || state.group&&item.group!==state.group)return false;
@@ -127,19 +152,40 @@ function renderResults() {
   const pages=Math.max(1,Math.ceil(filtered.length/pageSize));
   state.page=Math.min(state.page,pages);
   const visible=filtered.slice((state.page-1)*pageSize,state.page*pageSize);
-  $("#results-count").innerHTML='共 '+filtered.length+' 项'+(state.category==="article"?'　<a class="index-download" href="article-index.csv" download="XMAX文章索引.csv">'+svg("download",13)+' 下载文章索引</a>':"");
-  if(!visible.length)$("#results").innerHTML='<div class="empty">没有找到匹配的资料。<button class="button secondary" id="reset-search">清除筛选</button></div>';
+  const csv = window.XB_OFFLINE?.csv || siteFile(lang==="zh"?"article-index.csv":"locales/indexes/"+lang+".csv");
+  $("#results-count").innerHTML=tr("count.results",{count:filtered.length})+(state.category==="article"?' <a class="index-download" href="'+csv+'" download="XMAX-'+lang+'.csv">'+svg("download",13)+' '+tr("articleIndex")+'</a>':"");
+  if(!visible.length)$("#results").innerHTML='<div class="empty">'+tr("noResults")+'<button class="button secondary" id="reset-search">'+tr("clear")+'</button></div>';
   else if(state.category==="video"||state.category==="poster")$("#results").innerHTML='<div class="media-grid '+(state.category==="poster"?"posters":"")+'">'+visible.map(renderTile).join("")+'</div>';
   else $("#results").innerHTML='<div class="result-list">'+visible.map(renderRow).join("")+'</div>';
-  $("#pagination").innerHTML=pages>1?'<button type="button" class="mini-action" data-page="-1" '+(state.page===1?"disabled":"")+'>上一页</button><span>'+state.page+' / '+pages+'</span><button type="button" class="mini-action" data-page="1" '+(state.page===pages?"disabled":"")+'>下一页</button>':"";
+  $("#pagination").innerHTML=pages>1?'<button type="button" class="mini-action" data-page="-1" '+(state.page===1?"disabled":"")+'>'+tr("previous")+'</button><span>'+state.page+' / '+pages+'</span><button type="button" class="mini-action" data-page="1" '+(state.page===pages?"disabled":"")+'>'+tr("next")+'</button>':"";
 }
-const bridgeManifest = "assets/bridge-4k/index.m3u8";
-const bridgeFallback = "assets/the-bridge-zh.mp4";
+const bridgeManifest = siteFile("assets/bridge-4k/index.m3u8");
+const bridgeFallback = siteFile("assets/the-bridge-zh.mp4");
+const chineseBridge = {
+  quality:"4K", manifest:bridgeManifest, src:window.XB_OFFLINE?.film,
+  fallback:window.XB_OFFLINE ? "" : bridgeFallback, duration:328.84
+};
+const bridgeIds = {
+  zh:"G0Cxq0X5mvE", en:"G0Cxq0X5mvE", ko:"R0yallf_jrk", es:"Q8DBtSvLKxA", ar:"c4X8fsAEBM4",
+  vi:"X5ThxHo5Lk0", ja:"GO1pZx-MV_8", th:"enVBlmJdsLU", he:"C7lkT42mLbg"
+};
+function youtubeId(item) {
+  const url = new URL(item.source,location.href);
+  return url.searchParams.get("v") || url.pathname.split("/").filter(Boolean).at(-1);
+}
+function highestSource(item) {
+  if (!item || item.category !== "video") return null;
+  if (item.nativeVideo === bridgeFallback) return chineseBridge;
+  const origin = window.XB_FILMS?.[lang+":"+youtubeId(item)];
+  const drive = (item.originalDownload || item.download || "").match(/\/d\/([\w-]+)/)?.[1];
+  if (origin && (!origin.driveId || origin.driveId === drive)) return origin;
+  return item.nativeVideo ? {src:item.nativeVideo,quality:item.quality || item.format} : null;
+}
 let viewerPlayback;
 
-function createBridgePlayback(media, notice, showQuality) {
+function createFilmPlayback(media, notice, source, showQuality) {
   let hls;
-  let quality = "4K";
+  let quality = source.quality;
   let started = false;
   let failed = false;
   let disposed = false;
@@ -153,8 +199,8 @@ function createBridgePlayback(media, notice, showQuality) {
     resumeAt = Number.isFinite(media.currentTime) ? media.currentTime : 0;
     media.pause();
     hls?.stopLoad();
-    message.textContent = quality === "4K" ? "4K 影片未能载入。" : "540p 影片未能载入。";
-    switchButton.hidden = quality !== "4K";
+    message.textContent = tr("filmFailed",{quality});
+    switchButton.hidden = !source.fallback || quality === "540p";
     notice.hidden = false;
   }
 
@@ -165,15 +211,17 @@ function createBridgePlayback(media, notice, showQuality) {
     if (!started) {
       started = true;
       const nativeHls = media.canPlayType("application/vnd.apple.mpegurl");
-      if (nativeHls && /Apple/.test(navigator.vendor)) {
-        media.src = bridgeManifest;
+      if (source.src) {
+        media.src = source.src;
+      } else if (nativeHls && /Apple/.test(navigator.vendor)) {
+        media.src = source.manifest;
       } else if (window.Hls?.isSupported()) {
         hls = new Hls({maxBufferLength:18, backBufferLength:12});
         hls.on(Hls.Events.ERROR, (_, data) => { if (data.fatal) fail(); });
         hls.attachMedia(media);
-        hls.loadSource(bridgeManifest);
+        hls.loadSource(source.manifest);
       } else if (nativeHls) {
-        media.src = bridgeManifest;
+        media.src = source.manifest;
       } else {
         fail();
         return;
@@ -194,7 +242,7 @@ function createBridgePlayback(media, notice, showQuality) {
     if (resumeAt > 0) media.addEventListener("loadedmetadata", () => {
       if (Number.isFinite(media.duration)) media.currentTime = Math.min(resumeAt,media.duration);
     }, {once:true});
-    media.src = bridgeFallback;
+    media.src = source.fallback;
     play();
   }
   showQuality(quality);
@@ -223,12 +271,12 @@ function openViewer(item) {
   $("#viewer-title").textContent=item.title;
   const stage=$("#viewer-stage");
   $("#bridge-film").pause();
-  const isBridge=item.nativeVideo===bridgeFallback;
-  const media=document.createElement(item.nativeVideo?"video":item.category==="poster"?"img":"iframe");
-  if(item.nativeVideo){
-    media.poster=item.poster;media.controls=true;media.playsInline=true;media.preload="none";
-    if (!isBridge) media.src=item.nativeVideo;
-    media.setAttribute("aria-label",item.title+"，中文配音");
+  const source = highestSource(item);
+  const media=document.createElement(source?"video":item.category==="poster"?"img":"iframe");
+  if(source){
+    if (item.poster || item.thumb) media.poster=item.poster || item.thumb;
+    media.controls=true;media.playsInline=true;media.preload="none";
+    media.setAttribute("aria-label",item.title);
   }else if(media.tagName==="IMG"){
     media.alt=item.title;media.src=item.thumb;
     const full=new Image();full.onload=()=>{media.src=full.src;};full.src=item.preview;
@@ -238,16 +286,17 @@ function openViewer(item) {
   }
   stage.replaceChildren(media);
   const openUrl=item.category==="video"?item.source:item.preview;
-  const fullLabel=item.category==="video"?"YouTube 观看":item.category==="poster"?"查看原图":"新窗口阅读";
+  const fullLabel=item.category==="video"?tr("youtube"):item.category==="poster"?tr("openImage"):tr("newTab");
   $("#viewer-actions").innerHTML='<a class="button secondary" href="'+escape(openUrl)+'"'+ext+'>'+svg("external",15)+fullLabel+'</a>'+downloadAnchor(item);
   document.body.classList.add("overflow-lock");dialog.showModal();$("#close-viewer").focus();
-  if (isBridge) {
+  if (source) {
     const notice = $("#film-error").cloneNode(true);
     notice.removeAttribute("id");
     notice.hidden = true;
     $("#viewer-actions").prepend(notice);
-    viewerPlayback = createBridgePlayback(media, notice, quality => {
-      $("#viewer-type").textContent = "专题影片  /  " + quality + "  /  中文配音";
+    notice.querySelector("a").href = item.source;
+    viewerPlayback = createFilmPlayback(media, notice, source, quality => {
+      $("#viewer-type").textContent = tr("cat.video")+"  /  "+quality;
     });
     viewerPlayback.play();
   }
@@ -282,7 +331,20 @@ readRoute();
 
 const bridgeVideo = $("#bridge-film");
 const startFilm = $("#film-start");
-const bridgePlayback = createBridgePlayback(bridgeVideo, $("#film-error"), quality => {
+const localBridge = films.find(item=>youtubeId(item)===bridgeIds[lang]);
+const localizedSource = highestSource(localBridge);
+if (lang !== "zh" && localizedSource && localBridge) {
+  $(".film-description strong").textContent = localBridge.title;
+  $(".film-description [data-i18n=chineseAudio]").textContent = languages[lang].name;
+  startFilm.setAttribute("aria-label",localBridge.title);
+  bridgeVideo.setAttribute("aria-label",localBridge.title);
+  $("#film-error a").href=localBridge.source;
+  if (localizedSource.duration) {
+    const seconds=Math.round(localizedSource.duration);
+    $(".runtime").lastChild.textContent=Math.floor(seconds/60)+":"+String(seconds%60).padStart(2,"0");
+  }
+}
+const bridgePlayback = createFilmPlayback(bridgeVideo, $("#film-error"), localizedSource || chineseBridge, quality => {
   $("#bridge-player .film-quality").textContent=quality;
 });
 startFilm.addEventListener("click", () => {
@@ -293,7 +355,7 @@ startFilm.addEventListener("click", () => {
 bridgeVideo.addEventListener("ended", () => {
   bridgeVideo.controls = false;
   startFilm.hidden = false;
-  startFilm.setAttribute("aria-label","重新播放《桥梁：下一个百倍机会》");
+  startFilm.setAttribute("aria-label",localBridge && localizedSource ? localBridge.title : tr("replayBridge"));
 });
 document.querySelector(".shortcut-key").textContent = /Mac|iPhone|iPad/.test(navigator.platform) ? "⌘ K" : "Ctrl K";
 

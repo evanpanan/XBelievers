@@ -6561,6 +6561,8 @@ def market_monitor():
 @app.route('/<path:path>', methods=['GET'])
 def public_asset(path):
     from flask import abort, send_from_directory
+    if path.strip('/') in {'en','ko','es','ar','vi','ja','th','he'}:
+        return send_from_directory(PUBLIC_DIR, 'index.html')
     if path.startswith('api/'):
         abort(404)
     return send_from_directory(PUBLIC_DIR, path)

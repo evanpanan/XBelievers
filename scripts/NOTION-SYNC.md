@@ -18,3 +18,13 @@ python scripts/sync_notion.py --site-dir public --dry-run
 ```
 
 去掉 --dry-run 可在本地更新 public/。当前 catalog.js 与文档目录共同构成上次成功的基线。运行结束后可通过 git diff 检查具体变化。没有检出内容差异时，定时任务不产生新提交。
+
+八种外语版本分别读取中文资料包列出的 Notion 页面。独立目录保存在 public/locales/catalogs，文章 CSV 位于 public/locales/indexes，PDF 封面与表格网页位于 public/locales/media。影片、海报、文档和文章保留对应页面的语言与原文来源。公开附件使用 Notion 按请求签名的预览和下载入口。
+
+要单独检查八种外语版本，可以运行以下命令。
+
+```sh
+python scripts/notion_locales.py --site-dir public --dry-run
+```
+
+每次运行会验证八个语言页面均可访问、内容树完整，并逐一核对文件、图片、视频与文章源链接。仅为新增、替换或缺失的文档预览重新下载原件。任一版本同步失败时，工作流会停止在发布提交之前。

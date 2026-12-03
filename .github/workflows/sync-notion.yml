@@ -8,6 +8,7 @@ on:
       - '.github/workflows/sync-notion.yml'
       - 'scripts/sync_notion.py'
       - 'scripts/notion_catalog.py'
+      - 'scripts/notion_locales.py'
       - 'scripts/notion-requirements.txt'
   workflow_dispatch:
 
@@ -38,10 +39,12 @@ jobs:
           sudo apt-get install -y --no-install-recommends poppler-utils
           python -m pip install -r scripts/notion-requirements.txt
       - name: Synchronize and validate the complete library
-        run: python scripts/sync_notion.py --site-dir public
+        run: |
+          python scripts/sync_notion.py --site-dir public
+          python scripts/notion_locales.py --site-dir public
       - name: Publish changes on main
         run: |
-          git add -A -- public/catalog.js public/article-index.csv public/docs public/thumbs public/previews
+          git add -A -- public/catalog.js public/article-index.csv public/docs public/thumbs public/previews public/locales/catalogs public/locales/indexes public/locales/media
           if git diff --cached --quiet; then
             echo "The public library is up to date."
             exit 0

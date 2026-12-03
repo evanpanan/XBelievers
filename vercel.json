@@ -9,6 +9,14 @@
   },
   "rewrites": [
     {
+      "source": "/:lang(en|ko|es|ar|vi|ja|th|he)",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/:lang(en|ko|es|ar|vi|ja|th|he)/",
+      "destination": "/index.html"
+    },
+    {
       "source": "/intel",
       "destination": "/intel/index.html"
     },

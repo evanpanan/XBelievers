@@ -25,7 +25,7 @@ def curl(arguments, data=None):
     ).stdout
 
 
-def read_blocks():
+def read_blocks(root_id=ROOT):
     # Public Notion web reader. The official integrations API requires a secret and explicit page sharing.
     def read(endpoint,payload):
         content=curl(["-H","Content-Type: application/json","--data-binary","@-","https://app.notion.com/api/v3/"+endpoint],json.dumps(payload).encode())
@@ -38,10 +38,10 @@ def read_blocks():
                     raise ValueError("Invalid block ID returned by Notion")
                 records[key]=record
         return records
-    all_blocks=read("loadPageChunk",dict(pageId=ROOT,limit=100,cursor={"stack":[]},chunkNumber=0,verticalColumns=False))
-    space=all_blocks[ROOT]["space_id"]
+    all_blocks=read("loadPageChunk",dict(pageId=root_id,limit=100,cursor={"stack":[]},chunkNumber=0,verticalColumns=False))
+    space=all_blocks[root_id]["space_id"]
     visited=set()
-    queue={ROOT}
+    queue={root_id}
     while queue:
         ids=sorted(queue - all_blocks.keys())
         for offset in range(0,len(ids),100):
@@ -72,12 +72,12 @@ def asset_key(item):
     return item.get("original") or (youtube_id(item["source"]) if item["category"]=="video" else "")
 
 
-def write_xlsx(source,target,title):
+def write_xlsx(source,target,title,lang="zh-CN"):
     from openpyxl import load_workbook
     book=load_workbook(source,read_only=True,data_only=True)
     css="body{font:16px/1.5 system-ui,sans-serif;margin:2em;color:#222}table{border-collapse:collapse}td{border:1px solid #ccc;padding:.45em;text-align:left;white-space:pre-wrap}section{overflow:auto}h1{font-size:1.4em}"
     with target.open("w",encoding="utf-8") as out:
-        out.write('<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+escape(title)+'</title><style>'+css+'</style><h1>'+escape(title)+'</h1>')
+        out.write('<!doctype html><html lang="'+lang+'"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+escape(title)+'</title><style>'+css+'</style><h1>'+escape(title)+'</h1>')
         for sheet in book.worksheets:
             out.write("<section><h2>"+escape(sheet.title)+"</h2><table>")
             for row in sheet.values:
