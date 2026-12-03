@@ -125,13 +125,13 @@ def assemble():
         for row in SOURCES:
             key=row['key']
             if key=='zh:'+BRIDGE:
-                items[key]=dict(manifest='/assets/bridge-4k/index.m3u8',mimeType='application/vnd.apple.mpegurl',width=3840,height=2160,quality='4K',audio='zh',title=row['title'])
+                items[key]=dict(manifest='/assets/bridge-4k/index.m3u8',mimeType='application/vnd.apple.mpegurl',width=3840,height=2160,quality='4K',audio='zh',driveId=row['driveId'],title=row['title'])
                 continue
             info=by_drive.get(row['driveId'])
             if not info or (key=='en:'+BRIDGE and not 357<info['duration']<361):
                 missing.append(key)
                 continue
-            items[key]={**{f:info[f] for f in ('src','width','height','duration','bytes','quality','mimeType')},'title':row['title'],'edition':row['locale']}
+            items[key]={**{f:info[f] for f in ('src','width','height','duration','bytes','quality','mimeType','driveId')},'title':row['title'],'edition':row['locale']}
         manifest=d/'films.json';manifest.write_text(json.dumps(items,ensure_ascii=False,indent=2)+'\n')
         gh('upload',TAG,str(manifest),'--clobber')
         print('Published locale versions:',len(items),'Missing:',missing,flush=True)
