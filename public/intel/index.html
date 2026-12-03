@@ -2773,7 +2773,10 @@
       text-overflow:ellipsis;
       font-variant-numeric:tabular-nums;
     }
-    .dash-head-meta #newsCountdown { color:rgba(232,234,240,.45); }
+    .dash-head-meta #newsCountdown { color:rgba(232,234,240,.45); overflow:hidden; text-overflow:ellipsis; }
+    #newsChannels { flex:none; display:inline-flex; align-items:center; min-height:36px; color:#8ae2c8; text-decoration:underline; text-underline-offset:3px; }
+    #newsChannels:hover, #newsChannels:focus-visible { color:#d3fff1; }
+    @media (pointer:coarse) { #newsChannels { min-height:44px; } }
     .dash-actions {
       padding:6px 10px;
       border-radius:999px;
@@ -3635,6 +3638,7 @@
             <div class="dash-card-head">
               <a class="dash-head-link" id="xmaxNewsHeadLink" href="https://www.globenewswire.com/en/search/keyword/xmax?pageSize=10" target="_blank" rel="noopener noreferrer">📰 <span data-i18n="dash.flash">XMAX新闻</span></a>
               <span class="dash-head-meta">
+                <a id="newsChannels" href="/#channels" data-i18n="common.channels">渠道与社区</a>
                 <span id="newsCountdown">--</span>
               </span>
             </div>
@@ -4203,6 +4207,7 @@ const I18N = {
       exitFullscreen: '退出全屏',
       monitor: '开盘监控',
       resourceHub: '← 资料中心',
+      channels: '渠道与社区',
     },
     nav: { backHome: '返回首页', tagline: 'NASDAQ · XMAX' },
     tabs: { news: '实时新闻', kline: 'K线数据', institutions: '全球机构持股' },
@@ -4382,6 +4387,7 @@ const I18N = {
       exitFullscreen: 'Exit Fullscreen',
       monitor: 'Market Monitor',
       resourceHub: '← Resource Hub',
+      channels: 'Channels',
     },
     nav: { backHome: 'Back to Home', tagline: 'NASDAQ · XMAX' },
     tabs: { news: 'News', kline: 'Charts', institutions: 'Institutions' },
@@ -4574,6 +4580,7 @@ function applyLanguage(lang) {
   localStorage.setItem('lang', currentLang);
   document.documentElement.lang = currentLang === 'zh' ? 'zh-CN' : 'en';
 
+  document.getElementById('newsChannels').href = currentLang === 'en' ? '/en/#channels' : '/#channels';
   const meta = I18N[currentLang].meta;
   const titleEl = document.getElementById('pageTitle');
   if (titleEl) titleEl.textContent = meta.title;

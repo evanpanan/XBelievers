@@ -17,6 +17,7 @@
 <link rel="stylesheet" href="/style.css">
 <link rel="stylesheet" href="/command.css">
 <link rel="stylesheet" href="/locales/ui.css">
+<script src="/locales/position.js"></script>
 <script defer src="/locales/ui.js"></script><script defer src="/assets/hls/hls-1.7.4.light.min.js"></script><script defer src="/locales/films.js"></script>
 <script defer src="/locales/start.js"></script>
 </head>
@@ -25,7 +26,7 @@
 <header class="topbar"><div class="wrap top-inner">
 <a href="#home" class="brand" aria-label="XBelievers · XMAX 资料中心首页" data-i18n-aria="home"><img src="/assets/xbelievers-logo.png" width="36" height="36" alt=""><span>XBelievers</span></a>
 
-<nav aria-label="主导航" data-i18n-aria="mainNav"><a href="#featured" data-i18n="featured">精选资料</a><a href="#archive" data-i18n="archive">全部资料</a><a class="intel-nav" href="/intel/" data-i18n="intel">情报中心</a></nav>
+<nav aria-label="主导航" data-i18n-aria="mainNav"><a href="#featured" data-i18n="featured">精选资料</a><a href="#archive" data-i18n="archive">全部资料</a><a class="channels-nav" href="#channels" data-i18n="channelNav">渠道与社区</a><a class="intel-nav" href="/intel/" data-i18n="intel">情报中心</a></nav>
 <div class="tools"><button class="icon-btn" data-command type="button" aria-label="搜索资料" data-i18n-aria="search"><i data-icon="search"></i></button>
 <details class="langs"><summary aria-label="选择资料包语言" data-i18n-aria="chooseLanguage"><i data-icon="globe"></i><span id="lang-label" data-language-short>简中</span><i data-icon="chevron"></i></summary><div class="lang-menu"><strong data-i18n="language">资料包语言</strong><div id="lang-options"></div></div></details></div>
 </div></header>
@@ -35,6 +36,7 @@
 <h1 id="hero-title"><span>XMAX</span><br><span class="library-title" data-i18n="library">资料中心</span><span class="title-dot">.</span></h1>
 <p class="hero-summary" data-i18n="summary">集中浏览 XMAX 的公司文档、专题影片、文章与海报。<br class="wide">在线查看，按需下载。</p>
 <div class="hero-actions"><button type="button" class="button primary" data-command><i data-icon="search"></i><span data-i18n="search">搜索资料</span> <kbd class="shortcut-key">⌘ K</kbd></button><a class="button secondary" href="#archive"><i data-icon="grid"></i><span data-i18n="browse">浏览全部</span></a></div>
+<a class="channels-mobile" href="#channels"><i data-icon="globe" aria-hidden="true"></i><span data-i18n="channels">官方渠道与社区</span></a>
 </div>
 <div class="cinema" id="bridge-player">
 <div class="screen">
@@ -49,6 +51,39 @@
 <div class="category-band"><div class="wrap category-strip" id="category-strip" aria-label="资料类别" data-i18n-aria="resourceCategories"></div></div>
 <div class="wrap">
 <section id="featured" class="section feature-section"><div class="section-head"><div><p class="overline" data-i18n="featuredKicker">FEATURED COLLECTION</p><h2 data-i18n="featured">精选资料</h2></div><a class="text-link" href="#archive"><span data-i18n="viewAll">查看全部</span> <i data-icon="grid"></i></a></div><div class="features" id="features"></div></section>
+<section class="section channels" id="channels" aria-labelledby="channels-title">
+  <div class="section-head"><h2 id="channels-title" data-i18n="channels">官方渠道与社区</h2></div>
+  <div class="channel-groups">
+    <div class="channel-group">
+      <h3 data-i18n="companyProducts">公司与产品</h3>
+      <ul>
+        <li><a href="https://www.xmax.com" target="_blank" rel="noopener noreferrer"><span><span data-i18n="companySite">XMax 官网</span><small dir="ltr">www.xmax.com</small></span><i data-icon="external" aria-hidden="true"></i></a></li>
+        <li><a href="https://ir.xmax.com/" target="_blank" rel="noopener noreferrer"><span><span data-i18n="investorRelations">投资者关系</span><small dir="ltr">ir.xmax.com</small></span><i data-icon="external" aria-hidden="true"></i></a></li>
+        <li><a href="https://maas.xmax.com" target="_blank" rel="noopener noreferrer"><span><span data-i18n="aiSite">XMax AI 官网</span><small dir="ltr">maas.xmax.com</small></span><i data-icon="external" aria-hidden="true"></i></a></li>
+        <li><a href="https://token.xmax.com/en" target="_blank" rel="noopener noreferrer"><span><span data-i18n="aiProduct">XMax AI 产品</span><small dir="ltr">token.xmax.com</small></span><i data-icon="external" aria-hidden="true"></i></a></li>
+      </ul>
+    </div>
+    <div class="channel-group">
+      <h3 data-i18n="socialAccounts">社交账号</h3>
+      <ul>
+        <li><a href="https://x.com/XmaxGlobal" target="_blank" rel="noopener noreferrer"><span><span dir="auto">X / Twitter</span></span><i data-icon="external" aria-hidden="true"></i></a></li>
+        <li><a href="https://www.youtube.com/@XMax_Official_Channel" target="_blank" rel="noopener noreferrer"><span><span dir="auto">YouTube</span></span><i data-icon="external" aria-hidden="true"></i></a></li>
+        <li><a href="https://www.linkedin.com/company/xmaxinc/posts/" target="_blank" rel="noopener noreferrer"><span><span dir="auto">LinkedIn</span></span><i data-icon="external" aria-hidden="true"></i></a></li>
+        <li><a href="https://www.facebook.com/profile.php?id=61594451900627" target="_blank" rel="noopener noreferrer"><span><span dir="auto">Facebook</span></span><i data-icon="external" aria-hidden="true"></i></a></li>
+        <li><a href="https://www.instagram.com/globalxmax?stkn=bmtpOXMxdHBheGRh" target="_blank" rel="noopener noreferrer"><span><span dir="auto">Instagram</span></span><i data-icon="external" aria-hidden="true"></i></a></li>
+      </ul>
+    </div>
+    <div class="channel-group">
+      <h3 data-i18n="investorCommunities">投资者社区</h3>
+      <ul>
+        <li><a href="https://www.reddit.com/r/XMAX_stock/" target="_blank" rel="noopener noreferrer"><span><span dir="auto">Reddit</span></span><i data-icon="external" aria-hidden="true"></i></a></li>
+        <li><a href="https://q.futunn.com/profile/40001621?chain_id=3pAtQ5-OeAjgb0.1l90anj&amp;global_content=%7B%22promote_id%22%3A13766,%22sub_promote_id%22%3A36,%22invite%22%3A%2240001621%22,%22promote_content%22%3A%22nn%3Afeed%3A117109981511684%22,%22f%22%3A%22q.futunn.com%2Fhk%2Ffeed%2F117109981511684%22%7D" target="_blank" rel="noopener noreferrer"><span><span data-i18n="futuAccount">富途牛牛</span></span><i data-icon="external" aria-hidden="true"></i></a></li>
+        <li><a href="https://www.laohu8.com/personal/4249532127229230/" target="_blank" rel="noopener noreferrer"><span><span data-i18n="tigerAccount">老虎证券</span></span><i data-icon="external" aria-hidden="true"></i></a></li>
+        <li><a href="https://www.hstong.com/sns/user/3001269890?lang=zh_CN" target="_blank" rel="noopener noreferrer"><span><span data-i18n="hstongAccount">华盛通</span></span><i data-icon="external" aria-hidden="true"></i></a></li>
+      </ul>
+    </div>
+  </div>
+</section>
 <section id="archive" class="section archive"><div class="section-head archive-heading"><div><p class="overline" data-i18n="archiveKicker">RESOURCE INDEX</p><h2 data-i18n="archive">全部资料</h2></div><label class="search-box"><i data-icon="search"></i><input id="query" type="search" enterkeyhint="search" autocomplete="off" data-i18n-placeholder="searchHint" placeholder="搜索标题、关键词…" aria-label="搜索资料标题、关键词" data-i18n-aria="searchHint"></label></div>
 <div id="filters" class="filterbar" role="group" aria-label="按资料类别筛选" data-i18n-aria="filterCategory"></div>
 <div class="archive-options"><div id="results-count" aria-live="polite"></div><label id="group-label"><span class="sr" data-i18n="filterGroup">筛选子分类</span><select id="group"></select><i data-icon="chevron"></i></label></div>

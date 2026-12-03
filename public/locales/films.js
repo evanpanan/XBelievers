@@ -46,14 +46,14 @@
     const url = new URL(item.source);
     return url.searchParams.get("v") || url.pathname.split("/").filter(Boolean).at(-1);
   }
+  window.XB_filmFamily = item => {
+    const id = videoId(item);
+    return family.get(item.englishVideoId) || item.englishVideoId || family.get(item.id) || family.get(id) || id;
+  };
   window.XB_completeFilms = (catalog,englishFilms,filmMap,lang) => {
     if (lang === "en" || !englishFilms.length) return;
     const local = catalog.items.filter(item => item.category === "video");
-    const byFilm = new Map(local.map(item => {
-      const id = videoId(item);
-      const original = item.englishVideoId;
-      return [family.get(original) || original || family.get(item.id) || family.get(id) || id,item];
-    }));
+    const byFilm = new Map(local.map(item => [window.XB_filmFamily(item),item]));
     const additions = [];
     for (const english of englishFilms) {
       const id = videoId(english);

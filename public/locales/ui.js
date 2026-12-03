@@ -15,6 +15,18 @@
 
   // One line per interface string. Columns follow the language order above.
   const strings = {
+    channels: ["官方渠道与社区","Official channels & communities","공식 채널 및 커뮤니티","Canales oficiales y comunidades","القنوات الرسمية والمجتمعات","Kênh chính thức và cộng đồng","公式チャンネルとコミュニティ","ช่องทางทางการและชุมชน","ערוצים רשמיים וקהילות"],
+    channelNav: ["渠道与社区","Channels","채널·커뮤니티","Canales","القنوات","Các kênh","チャンネル","ช่องทางต่าง ๆ","ערוצים וקהילות"],
+    companyProducts: ["公司与产品","Company & products","기업 및 제품","Empresa y productos","الشركة والمنتجات","Công ty và sản phẩm","企業・製品情報","บริษัทและผลิตภัณฑ์","החברה והמוצרים"],
+    socialAccounts: ["社交账号","Social accounts","소셜 미디어","Redes sociales","حسابات التواصل","Mạng xã hội","SNS アカウント","บัญชีโซเชียล","רשתות חברתיות"],
+    investorCommunities: ["投资者社区","Investor communities","투자자 커뮤니티","Comunidades de inversión","مجتمعات المستثمرين","Cộng đồng nhà đầu tư","投資家コミュニティ","ชุมชนนักลงทุน","קהילות משקיעים"],
+    companySite: ["XMax 官网","XMax website","XMax 공식 사이트","Sitio web de XMax","موقع XMax الرسمي","Trang web XMax","XMax 公式サイト","เว็บไซต์ XMax","אתר XMax"],
+    investorRelations: ["投资者关系","Investor relations","투자자 관계","Relación con inversores","علاقات المستثمرين","Quan hệ nhà đầu tư","IR 情報","นักลงทุนสัมพันธ์","קשרי משקיעים"],
+    aiSite: ["XMax AI 官网","XMax AI website","XMax AI 공식 사이트","Sitio web de XMax AI","موقع XMax AI الرسمي","Trang web XMax AI","XMax AI 公式サイト","เว็บไซต์ XMax AI","אתר XMax AI"],
+    aiProduct: ["XMax AI 产品","XMax AI products","XMax AI 제품","Productos de XMax AI","منتجات XMax AI","Sản phẩm XMax AI","XMax AI 製品","ผลิตภัณฑ์ XMax AI","מוצרי XMax AI"],
+    futuAccount: ["富途牛牛","Futu NiuNiu","Futu NiuNiu","Futu NiuNiu","Futu NiuNiu","Futu NiuNiu","富途牛牛","Futu NiuNiu","Futu NiuNiu"],
+    tigerAccount: ["老虎证券","Tiger Brokers","Tiger Brokers","Tiger Brokers","Tiger Brokers","Tiger Brokers","Tiger Brokers","Tiger Brokers","Tiger Brokers"],
+    hstongAccount: ["华盛通","HSTong","HSTong","HSTong","HSTong","HSTong","華盛通","HSTong","HSTong"],
     retry: ["重新加载","Reload","다시 불러오기","Volver a cargar","إعادة التحميل","Tải lại","再読み込み","โหลดใหม่","טעינה מחדש"],
     playerError: ["影片未能载入","The film could not be loaded","영상을 불러올 수 없습니다","No se pudo cargar el vídeo","تعذّر تحميل الفيديو","Không tải được phim","動画を読み込めませんでした","โหลดวิดีโอไม่สำเร็จ","טעינת הסרט נכשלה"],
     libraryKicker: ["XMAX RESOURCE LIBRARY","XMAX RESOURCE LIBRARY","XMAX 자료 아카이브","ARCHIVO DE XMAX","أرشيف XMAX","KHO TƯ LIỆU XMAX","XMAX アーカイブ","คลังทรัพยากร XMAX","ארכיון XMAX"],
