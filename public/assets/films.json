@@ -205,7 +205,12 @@
     "mimeType": "video/mp4",
     "driveId": "1SC9QSB9C4DKjLfCpb8cTAQUdmavgAcqd",
     "title": "Cầu Nối: 100 Lần Tiếp Theo",
-    "edition": "vi"
+    "edition": "vi",
+    "streamManifest": "/assets/bridge-vi/4k/index.m3u8",
+    "compatibleStream": {
+      "manifest": "/assets/bridge-vi/720p/index.m3u8",
+      "quality": "720p"
+    }
   },
   "zh:G0Cxq0X5mvE": {
     "src": "https://github.com/evanpanan/XBelievers/releases/download/xmax-official-media-2026-12-v1/zh-G0Cxq0X5mvE-master.mp4",

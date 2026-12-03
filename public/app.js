@@ -207,8 +207,9 @@ let viewerPlayback;
 
 function createFilmPlayback(media, notice, source, showQuality) {
   let hls;
+  const alternate = source.compatibleStream ? {...source.compatibleStream, alternate:source} : source;
   let activeSource = source.streamManifest && !window.XB_OFFLINE
-    ? {manifest:source.streamManifest, alternate:source}
+    ? {manifest:source.streamManifest, alternate}
     : source;
   let quality = source.quality;
   let started = false;
@@ -223,6 +224,8 @@ function createFilmPlayback(media, notice, source, showQuality) {
     if (activeSource.alternate) {
       const position = media.currentTime;
       activeSource = activeSource.alternate;
+      quality = activeSource.quality || quality;
+      showQuality(quality);
       started = false;
       hls?.destroy();
       hls = null;
