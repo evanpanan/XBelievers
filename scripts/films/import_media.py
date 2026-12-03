@@ -3,6 +3,8 @@ import argparse
 import json
 import math
 import os
+import shutil
+import zipfile
 from pathlib import Path
 import re
 import subprocess
@@ -57,6 +59,29 @@ def download(drive_id,destination):
         raise ValueError('Drive did not provide the public download')
 
 
+def unpack_media(src):
+    with src.open('rb') as stream:
+        header=stream.read(80)
+    print(f'Public download: {src.stat().st_size} bytes, header={header[:16].hex()}',flush=True)
+    if zipfile.is_zipfile(src):
+        with zipfile.ZipFile(src) as archive:
+            entries=[entry for entry in archive.infolist() if not entry.is_dir()
+                and not entry.filename.startswith('__MACOSX/') and not Path(entry.filename).name.startswith('._')
+                and Path(entry.filename).suffix.lower() in ('.mp4','.mov','.m4v','.mkv','.webm')]
+            if len(entries)!=1:
+                raise ValueError(f'Archive contains {len(entries)} video entries; requires edition verification')
+            if entries[0].file_size>6_000_000_000:
+                raise ValueError('Media archive too large for runner workspace')
+            output=src.with_name('original-video')
+            print('Video in public archive: '+Path(entries[0].filename).name,flush=True)
+            with archive.open(entries[0]) as original, output.open('wb') as media:
+                shutil.copyfileobj(original,media,length=1024*1024)
+        return output
+    if header.lstrip().lower().startswith((b'<!doctype html',b'<html')):
+        raise ValueError('Public download is an HTML page instead of video; no media published')
+    return src
+
+
 def convert(src,dst):
     v,a,seconds=probe(src)
     size=src.stat().st_size
@@ -93,7 +118,7 @@ def batch(shard):
                 d=Path(tmp);src=d/'original';dst=d/(basename+'.mp4')
                 print('Obtaining the public file for '+basename,flush=True)
                 download(drive_id,src)
-                info=convert(src,dst)
+                info=convert(unpack_media(src),dst)
                 info.update(driveId=drive_id,src=ASSETS+quote(dst.name))
                 sidecar=dst.with_suffix('.json');sidecar.write_text(json.dumps(info))
                 gh('upload',TAG,str(dst),'--clobber')
