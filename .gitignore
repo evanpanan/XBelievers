@@ -20,3 +20,13 @@ test-results/
 
 # macOS
 .DS_Store
+
+# Localized library entry pages generated during build.
+/public/en/index.html
+/public/ko/index.html
+/public/es/index.html
+/public/ar/index.html
+/public/vi/index.html
+/public/ja/index.html
+/public/th/index.html
+/public/he/index.html

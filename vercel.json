@@ -10,11 +10,11 @@
   "rewrites": [
     {
       "source": "/:lang(en|ko|es|ar|vi|ja|th|he)",
-      "destination": "/index.html"
+      "destination": "/:lang/index.html"
     },
     {
       "source": "/:lang(en|ko|es|ar|vi|ja|th|he)/",
-      "destination": "/index.html"
+      "destination": "/:lang/index.html"
     },
     {
       "source": "/intel",
@@ -97,5 +97,6 @@
       "destination": "/intel/",
       "permanent": false
     }
-  ]
+  ],
+  "buildCommand": "node scripts/build-library-pages.mjs"
 }
