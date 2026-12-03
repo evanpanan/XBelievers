@@ -54,9 +54,55 @@ def download(drive_id,destination):
     # gdown handles the same public confirmation form as the browser when a large
     # Drive file cannot be virus-scanned. No login, private cookies or credentials.
     import gdown
-    filename=gdown.download(id=drive_id,output=str(destination),quiet=True,use_cookies=False)
-    if not filename or not destination.is_file():
-        raise ValueError('Drive did not provide the public download')
+    try:
+        filename=gdown.download(id=drive_id,output=str(destination),quiet=True,use_cookies=False)
+        if filename and destination.exists():
+            try:
+                probe(destination)
+                return
+            except (subprocess.CalledProcessError, StopIteration, ValueError):
+                if zipfile.is_zipfile(destination):
+                    return
+    except Exception:
+        pass
+    # Drive sometimes returns only the first response range to an ordinary GET.
+    # Fetch exactly the advertised remaining ranges, verifying every boundary.
+    import requests
+    import html
+    session=requests.Session()
+    share=session.get(f'https://drive.google.com/file/d/{drive_id}/view',timeout=30)
+    title=re.search(r'<title[^>]*>(.*?)</title>',share.text,re.DOTALL|re.I)
+    print(f"Public Drive share status={share.status_code}, title={html.unescape(title.group(1))[:130] if title else '(none)'}",flush=True)
+    if share.status_code in (401,403,404) or 'accounts.google.com' in share.url:
+        raise ValueError(f'Public share unavailable: {share.status_code}')
+    url='https://drive.usercontent.google.com/download'
+    params={'id':drive_id,'export':'download','confirm':'t'}
+    offset=0
+    total=None
+    with destination.open('wb') as media:
+        while total is None or offset<total:
+            headers={'Range':f'bytes={offset}-{offset+8*1024*1024-1}','Accept-Encoding':'identity'}
+            with session.get(url,params=params,headers=headers,stream=True,timeout=(15,90)) as resp:
+                content_type=resp.headers.get('content-type','')
+                advertised=resp.headers.get('content-range','')
+                print(f"Public download HTTP={resp.status_code} type={content_type} range={advertised} length={resp.headers.get('content-length','')}",flush=True)
+                if 'text/html' in content_type or resp.status_code not in (200,206):
+                    raise ValueError(f'Drive did not return a public file (HTTP {resp.status_code}, {content_type})')
+                if resp.status_code==206:
+                    m=re.fullmatch(r'bytes (\d+)-(\d+)/(\d+)',advertised)
+                    if not m or int(m[1])!=offset:
+                        raise ValueError('Drive did not return the requested byte range')
+                    expected=int(m[2])+1
+                    total=int(m[3])
+                else:
+                    if offset:raise ValueError('Server ignored continuation range')
+                    expected=int(resp.headers['content-length']) if 'content-length' in resp.headers else None
+                    total=expected
+                for chunk in resp.iter_content(512*1024):
+                    media.write(chunk)
+                    offset+=len(chunk)
+                if expected is not None and offset!=expected:raise ValueError('Incomplete response')
+                if resp.status_code==200:break
 
 
 def unpack_media(src):
