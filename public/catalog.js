@@ -13,8 +13,8 @@ window.XMAX_CATALOG = {
       "description": "",
       "blockId": "35bb24b6-97c3-80fc-9b7b-e5a685269af4",
       "nativeVideo": "assets/the-bridge-zh.mp4",
-      "fileName": "桥梁：下一个百倍机会（中文配音）.mp4",
       "poster": "assets/the-bridge-cover.webp",
+      "fileName": "桥梁：下一个百倍机会（中文配音）.mp4",
       "size": "05:29",
       "originalDownload": "https://drive.google.com/file/d/1IqVXAwtDgQSA55wZz7jihFkFLRgvwzcd/view?usp=share_link"
     },
@@ -6737,5 +6737,6 @@ window.XMAX_CATALOG = {
       "url": "https://www.xbelievers.com/",
       "group": "相关入口"
     }
-  ]
+  ],
+  "sourceUpdatedAt": 1796267351337
 };
