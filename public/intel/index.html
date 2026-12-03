@@ -2353,14 +2353,14 @@
       padding:0 14px;
     }
     :fullscreen .hd {
-      grid-template-columns:360px 1fr 520px;
+      grid-template-columns:max-content minmax(0,1fr) max-content;
       gap:12px;
     }
     :fullscreen .dash-main {
       height:calc(100vh - var(--header-h));
     }
 
-    .hd { display:grid; grid-template-columns:320px 1fr 420px; align-items:center; gap:var(--gap); }
+    .hd { display:grid; grid-template-columns:max-content minmax(0,1fr) max-content; align-items:center; gap:var(--gap); }
     .logo { display:flex; align-items:center; gap:10px; }
     .logo h1 { line-height:1; }
     .portal-home { justify-self:start; min-height:40px; text-decoration:none; }
@@ -2377,7 +2377,7 @@
     .header-status { font-size:calc(10px * var(--tv-scale)); font-weight:900; color:rgba(232,234,240,.55); white-space:nowrap; }
     .header-status .market-status { font-size:calc(10px * var(--tv-scale)); padding:2px 10px; border-radius:999px; }
     .ticker-pill {
-      display:flex; align-items:center; gap:10px;
+      display:flex; align-items:center; gap:10px; flex:none; white-space:nowrap;
       padding:10px 12px; border-radius:999px;
       background:rgba(255,255,255,.04);
       border:1px solid rgba(255,255,255,.10);
@@ -3240,7 +3240,7 @@
       .dash-title { font-size:16px; line-height:1.15; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
       .dash-subtitle { display:none; }
       .hd-right { justify-content:space-between; flex-wrap:wrap; gap:8px; }
-      .ticker-pill { flex:1; min-width:0; padding:8px 10px; justify-content:space-between; }
+      .ticker-pill { flex:1 0 max-content; min-width:max-content; padding:8px 10px; justify-content:space-between; }
       .ticker-pill .px { font-size:14px; }
       .page-fs-btn { min-width:72px; height:36px; padding:0 12px; }
       .header-status { display:none; }
