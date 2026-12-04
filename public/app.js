@@ -487,14 +487,30 @@ if (lang !== "zh" && localizedSource) {
 const bridgePlayback = createFilmPlayback(bridgeVideo, $("#film-error"), localizedSource || chineseBridge, quality => {
   $("#bridge-player .film-quality").textContent=quality;
 });
+const filmPreview = $("#bridge-preview");
+const previewMotion = matchMedia("(prefers-reduced-motion:reduce)");
+let previewVisible = false;
+function updateFilmPreview() {
+  const enabled = !startFilm.hidden && !document.hidden && previewVisible && !previewMotion.matches;
+  filmPreview.hidden = startFilm.hidden || previewMotion.matches;
+  filmPreview.classList.toggle("is-animating",enabled);
+}
+new IntersectionObserver(entries => {
+  previewVisible = entries[0].isIntersecting;
+  updateFilmPreview();
+}, {threshold:0.05}).observe(filmPreview.parentElement);
+document.addEventListener("visibilitychange",updateFilmPreview);
+previewMotion.addEventListener("change",updateFilmPreview);
 startFilm.addEventListener("click", () => {
   startFilm.hidden=true;
+  updateFilmPreview();
   bridgePlayback.play();
   bridgeVideo.focus({preventScroll:true});
 });
 bridgeVideo.addEventListener("ended", () => {
   bridgeVideo.controls = false;
   startFilm.hidden = false;
+  updateFilmPreview();
   startFilm.setAttribute("aria-label",localBridge && localizedSource ? localBridge.title : tr("replayBridge"));
 });
 document.querySelector(".shortcut-key").textContent = /Mac|iPhone|iPad/.test(navigator.platform) ? "⌘ K" : "Ctrl K";

@@ -184,3 +184,14 @@ html.restoring-view main,html.restoring-view footer { visibility:hidden; }
 .channel-group .channel-icon { width:20px; height:20px; object-fit:contain; flex:none; border-radius:4px; }
 .channel-group a > span { flex:1; min-width:0; }
 @media(max-width:680px) { .channel-group .channel-icon { width:17px; height:17px; margin-inline-end:3px; } }
+
+#bridge-preview { position:absolute; inset:0; overflow:hidden; pointer-events:none; background:#03090d; }
+#bridge-preview span { position:absolute; inset:-4%; animation-play-state:paused; }
+#bridge-preview.is-animating span { animation-play-state:running; }
+.preview-landscape { background:url("/assets/the-bridge-cover.webp") center/cover; animation:preview-drift 16s ease-in-out infinite alternate; }
+.preview-stars { opacity:.6; background:radial-gradient(circle at 18% 16%,#dfffff 0 1px,transparent 2px),radial-gradient(circle at 72% 25%,#bcffdf 0 1px,transparent 2px),radial-gradient(circle at 46% 34%,#fff 0 1px,transparent 2px),radial-gradient(circle at 86% 12%,#fff 0 1px,transparent 2px),radial-gradient(circle at 34% 8%,#b7f9ff 0 1px,transparent 2px); animation:preview-stars 8s ease-in-out infinite alternate; }
+.preview-glow { background:linear-gradient(115deg,transparent 30%,#8bffd915 47%,#b7ffff25 50%,transparent 65%); mix-blend-mode:screen; animation:preview-glow 10s ease-in-out infinite; }
+@keyframes preview-drift { from { transform:scale(1) translateX(-.5%); } to { transform:scale(1.075) translateX(.5%); } }
+@keyframes preview-stars { from { opacity:.25; transform:translate3d(-1%,1%,0); } to { opacity:.85; transform:translate3d(1%,-1%,0); } }
+@keyframes preview-glow { 0%,15% { opacity:0; transform:translateX(-70%); } 50% { opacity:.8; } 85%,100% { opacity:0; transform:translateX(70%); } }
+@media(prefers-reduced-motion:reduce) { #bridge-preview span { animation:none; } }
