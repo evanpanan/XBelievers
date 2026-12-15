@@ -6689,6 +6689,22 @@ window.XMAX_CATALOG = {
       "original": "https://app.notion.com/signed/attachment%3A69351b4c-9d4c-4114-9fdc-ab1f4735fa33%3A%E5%A6%82%E4%BD%95%E7%94%A8%E8%87%B4%E5%AF%8C%E8%AF%81%E5%88%B8%E8%B4%AD%E4%B9%B0XMAX%E8%82%A1%E7%A5%A8_.pdf?table=block&id=3acb24b6-97c3-8062-a06b-fd98114511de&spaceId=df1b24b6-97c3-817f-8389-00036ea2d8dc&cache=v2",
       "fileName": "如何用致富证券购买XMAX股票_.pdf",
       "size": "1.3 MiB"
+    },
+    {
+      "id": "437b24b6-97c3-80cf-991b-cced2b279fbb",
+      "category": "document",
+      "title": "XMax公司介绍中文",
+      "format": "PDF",
+      "source": "https://app.notion.com/p/XMAX-Nasdaq-XMAX-26fb24b697c3817f8642c51edb0b3c13#437b24b697c380cf991bcced2b279fbb",
+      "download": "docs/437b24b6-97c3-80cf-991b-cced2b279fbb.pdf",
+      "preview": "docs/437b24b6-97c3-80cf-991b-cced2b279fbb.pdf",
+      "thumb": "thumbs/437b24b6-97c3-80cf-991b-cced2b279fbb.webp",
+      "group": "XMax官方资料",
+      "description": "",
+      "blockId": "437b24b6-97c3-80cf-991b-cced2b279fbb",
+      "original": "https://app.notion.com/signed/attachment%3A3183108d-ea63-4aba-93ae-fa689f48d841%3AXMax%E5%85%AC%E5%8F%B8%E4%BB%8B%E7%BB%8D%E4%B8%AD%E6%96%87.pdf?table=block&id=437b24b6-97c3-80cf-991b-cced2b279fbb&spaceId=df1b24b6-97c3-817f-8389-00036ea2d8dc&cache=v2",
+      "fileName": "XMax公司介绍中文.pdf",
+      "size": "1.3 MiB"
     }
   ],
   "links": [
@@ -6738,5 +6754,5 @@ window.XMAX_CATALOG = {
       "group": "相关入口"
     }
   ],
-  "sourceUpdatedAt": 1796267351337
+  "sourceUpdatedAt": 1797303386682
 };
